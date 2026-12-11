@@ -14,6 +14,7 @@ import '../services/media_store.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/entrance.dart';
 import '../widgets/file_thumb.dart';
 import '../widgets/glass.dart';
@@ -175,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               Padding(
                 padding: DesktopScope.of(context)
                     ? const EdgeInsets.fromLTRB(32, 26, 32, 48)
-                    : const EdgeInsets.fromLTRB(20, 26, 20, 110),
+                    : const EdgeInsets.fromLTRB(AppSpacing.large, 26, AppSpacing.large, 110),
                 child: _boxes(
                   context,
                   children: [

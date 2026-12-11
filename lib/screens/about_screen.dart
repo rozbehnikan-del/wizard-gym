@@ -83,8 +83,7 @@ class AboutScreen extends StatelessWidget {
             _credits(gc),
           ];
 
-  Widget _sectionLabel(GymColors gc, String label) => Text(label.toUpperCase(),
-      style: AppTheme.f(10.5, weight: FontWeight.w700, color: gc.textTertiary, letterSpacing: 1.4));
+  Widget _sectionLabel(GymColors gc, String label) => AionSectionLabel(label);
 
   Widget _hero(GymColors gc) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

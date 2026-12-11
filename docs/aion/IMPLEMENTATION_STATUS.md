@@ -39,6 +39,20 @@ See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COM
 - Routine screens continue using the shared AION card/token primitives across weekly plans, grouped routines, editors, ordering, templates, imports, and archive actions.
 - Focused exercise/routine coverage passed: 82 tests.
 
+## Phase 5.5 remaining screen rebranding
+
+### Coverage and acceptance criteria
+
+| Screen family | Existing implementation | Targeted alignment | Regression risk |
+| --- | --- | --- | --- |
+| Profile | `profile_screen.dart` | Shared AION responsive content gutter | Low; layout-only |
+| Settings and About | `settings_screen.dart`, `about_screen.dart` | Existing token system and shared section-label hierarchy | Low; no business logic |
+| Onboarding | `onboarding_screen.dart` | Already uses AION wordmark, background, tokens and attribution-safe flows | None; reviewed only |
+| History, calendar, measures, notes, tools | Existing dedicated screens | Already routed through shared AION shell/components; no unnecessary redesign | None; reviewed only |
+| Dialogs, sheets, empty/error states | Existing shared sheet/dialog primitives | Preserve current behavior and localization; no scope expansion | None; reviewed only |
+
+Phase 5.5 applies only the remaining profile gutter and About section-label alignment. Dedicated visual comparison across themes and viewport widths is deferred to Phase 5.6; complete visual parity is not claimed here.
+
 - Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
 - Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
 - The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.
