@@ -10,13 +10,15 @@ import 'media_store.dart';
 import 'phone_sync.dart';
 import 'pages.dart';
 import 'state_store.dart';
+import 'auth_store.dart';
 
 const serverVersion = '1.1.0';
 
 class Space {
   Space({required this.person, required this.dataDir, required this.syncDir, required this.password, required int keepDays, required this.requireRevision, required this.hosted, required this.trustedProxies})
       : store = StateStore(dataDir, keepDays: keepDays),
-        media = MediaFiles('$dataDir/media');
+        media = MediaFiles('$dataDir/media'),
+        auth = AuthStore(dataDir, space: person?.name ?? 'default');
 
   final Person? person;
   final String dataDir;
@@ -27,6 +29,7 @@ class Space {
   final Set<String> trustedProxies;
   final StateStore store;
   final MediaFiles media;
+  final AuthStore auth;
   PhoneSync? sync;
   String? _token;
   DateTime? _tokenExpires;
@@ -53,6 +56,7 @@ class Space {
   Future<void> start() async {
     await store.open();
     await media.open();
+    await auth.open();
     final pass = password;
     if (pass != null) {
       final file = File('$dataDir/login.key');
@@ -248,6 +252,7 @@ class GymManeServer {
       return;
     }
     if (rest == '/api/health') return _json(res, {'ok': true});
+    if (rest.startsWith('/api/auth/native/')) return _nativeAuth(req, space, rest.substring('/api/auth/native/'.length));
     if (rest == '/login' && req.method == 'POST') return _login(req, space);
     if (rest == '/logout') {
       final cookieHeader = req.headers.value(HttpHeaders.cookieHeader) ?? '';
@@ -334,6 +339,7 @@ class GymManeServer {
       }
     }
     final header = req.headers.value(HttpHeaders.authorizationHeader) ?? '';
+    if (header.toLowerCase().startsWith('bearer ')) return space.auth.access(header.substring(7).trim()) != null;
     if (!header.toLowerCase().startsWith('basic ')) return false;
     try {
       final decoded = utf8.decode(base64.decode(header.substring(6).trim()));
@@ -353,6 +359,58 @@ class GymManeServer {
     if (remote == null || !space.trustedProxies.contains(remote)) return false;
     return (req.headers.value('x-forwarded-proto') ?? '').split(',').first.trim().toLowerCase() == 'https';
   }
+
+  Future<void> _nativeAuth(HttpRequest req, Space space, String route) async {
+    final res = req.response;
+    if (space.hosted && !_isHttps(req, space)) return _json(res, {'error': 'https required'}, status: HttpStatus.upgradeRequired);
+    if (route == 'login' && req.method == 'POST') {
+      if (space.locked) return _json(res, {'error': 'too many attempts'}, status: HttpStatus.tooManyRequests);
+      final input = await _jsonBody(req, 8192);
+      final password = input?['password'];
+      if (password is! String || space.password == null || !_same(password, space.password!)) {
+        space.failed(); return _json(res, {'error': 'invalid credentials'}, status: HttpStatus.unauthorized);
+      }
+      final name = input?['device_name'] is String ? input!['device_name'] as String : 'Native device';
+      return _tokenJson(res, await space.auth.create(deviceName: name));
+    }
+    if (route == 'refresh' && req.method == 'POST') {
+      final input = await _jsonBody(req, 8192); final token = input?['refresh_token'];
+      if (token is! String || token.isEmpty) return _json(res, {'error': 'invalid refresh'}, status: HttpStatus.unauthorized);
+      final tokens = await space.auth.refresh(token);
+      if (tokens == null) return _json(res, {'error': 'invalid refresh'}, status: HttpStatus.unauthorized);
+      return _tokenJson(res, tokens);
+    }
+    final session = _bearerSession(req, space);
+    if (route == 'logout' && req.method == 'POST') {
+      if (session != null) await space.auth.revoke(session.id);
+      res.statusCode = HttpStatus.noContent; return;
+    }
+    if (route == 'sessions' && req.method == 'GET') {
+      if (session == null) return _json(res, {'error': 'unauthorized'}, status: HttpStatus.unauthorized);
+      return _json(res, {'sessions': space.auth.sessions.map((s) => {'id': s.id, 'device_id': s.deviceId, 'device_name': s.deviceName, 'created': s.created.toIso8601String(), 'revoked': s.revoked}).toList()});
+    }
+    if (route.startsWith('sessions/') && req.method == 'DELETE') {
+      if (session == null) return _json(res, {'error': 'unauthorized'}, status: HttpStatus.unauthorized);
+      final id = route.substring('sessions/'.length);
+      NativeSession? target;
+      for (final item in space.auth.sessions) { if (item.id == id) target = item; }
+      if (target == null || target.space != session.space) return _json(res, {'error': 'not found'}, status: HttpStatus.notFound);
+      await space.auth.revoke(id); res.statusCode = HttpStatus.noContent; return;
+    }
+    _json(res, {'error': 'not found'}, status: HttpStatus.notFound);
+  }
+
+  NativeSession? _bearerSession(HttpRequest req, Space space) {
+    final h = req.headers.value(HttpHeaders.authorizationHeader) ?? '';
+    return h.toLowerCase().startsWith('bearer ') ? space.auth.access(h.substring(7).trim()) : null;
+  }
+
+  Future<Map<String, dynamic>?> _jsonBody(HttpRequest req, int max) async {
+    final bytes = await _body(req, max); if (bytes == null) return null;
+    try { final value = jsonDecode(utf8.decode(bytes, allowMalformed: false)); return value is Map<String, dynamic> ? value : null; } catch (_) { return null; }
+  }
+
+  void _tokenJson(HttpResponse res, NativeTokens tokens) => _json(res, {'access_token': tokens.accessToken, 'token_type': 'Bearer', 'expires_in': 900, 'refresh_token': tokens.refreshToken, 'refresh_expires_in': 2592000, 'session_id': tokens.session.id, 'device_id': tokens.session.deviceId, 'space': tokens.session.space});
 
   bool _sameOrigin(HttpRequest req, Space space) {
     final cookies = req.headers.value(HttpHeaders.cookieHeader) ?? '';
