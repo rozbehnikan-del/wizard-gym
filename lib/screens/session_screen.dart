@@ -11,6 +11,7 @@ import '../models/workout.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/celebration.dart';
 import '../widgets/check_in.dart';
 import '../widgets/dialogs.dart';
@@ -64,7 +65,7 @@ class SessionScreen extends StatelessWidget {
       bottom: false,
       child: SingleChildScrollView(
         clipBehavior: Clip.none,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.large, 12, AppSpacing.large, 32),
         child: fit.isSessionComplete ? _complete(context, gc) : _active(context, gc),
       ),
     );
@@ -179,10 +180,7 @@ class SessionScreen extends StatelessWidget {
           index: exIdx,
           child: Container(
             padding: const EdgeInsets.fromLTRB(_cardPad, 16, _cardPad, 16),
-            decoration: BoxDecoration(
-              color: gc.bgRaised,
-              borderRadius: BorderRadius.circular(20),
-            ),
+            decoration: BoxDecoration(color: gc.bgRaised, borderRadius: BorderRadius.circular(AppRadius.panel)),
             child: Column(
               children: [
                 Padding(
@@ -915,6 +913,10 @@ class SessionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
+        if (ex != null) ...[
+          _exerciseStateChip(gc, ex),
+          const SizedBox(height: 10),
+        ],
         if (ex != null)
           if (fit.blockOf(ex) case (n: final n, of: final of) when of > 1) ...[
           Text(t.routineRepeatTag(n, of).toUpperCase(),
@@ -1025,6 +1027,17 @@ class SessionScreen extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  Widget _exerciseStateChip(GymColors gc, SessionExercise ex) {
+    final done = ex.sets.isNotEmpty && ex.sets.every((set) => set.done);
+    final color = done ? gc.sage : gc.accent;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      const SizedBox(width: 7),
+      Text(done ? t.done : t.inProgress,
+          style: AppTheme.f(10.5, weight: FontWeight.w800, color: color, letterSpacing: 0.8)),
+    ]);
   }
 
   Widget _progressStrip(BuildContext context, GymColors gc, WorkoutSession s, bool locked) {
@@ -1660,10 +1673,10 @@ class SessionScreen extends StatelessWidget {
     final gap = effort ? _tightGap : _gap;
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
-      padding: EdgeInsets.symmetric(horizontal: list ? 8 : _rowPad, vertical: list ? 4 : 10),
+      padding: EdgeInsets.symmetric(horizontal: list ? 8 : _rowPad, vertical: list ? 6 : 12),
       decoration: BoxDecoration(
         color: st.done ? gc.sageSoft : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
       ),
       child: Row(children: [
         SizedBox(

@@ -19,6 +19,14 @@ See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COM
 - Added the shared `AionSectionLabel` primitive so secondary screens can converge on one typography treatment without changing business logic.
 - Focused smoke/theme validation covers home, progress, exercises, settings, routines, tools, train, about, notes, measures and timeline.
 
+## Phase 5.2 premium workout experience
+
+- Active workout now gives the current exercise an explicit state marker, keeps the existing exercise-progress strip and overview affordance, and uses tokenized panel geometry.
+- Set tracking keeps all existing weight, repetition, timed, cardio, sided, RPE/RIR and set-kind logic while increasing the vertical interaction area and strengthening completed-versus-pending contrast.
+- Rest and hold docks retain the existing elapsed-time source, browser-safe ticking and skip/adjust actions; no background execution behavior is claimed.
+- Completion continues to render only persisted duration, sets, volume, records, streak and progression data.
+- Focused workout/session regressions passed: 65 tests. Full suite reached the existing timeline/media failure (`timeline_test.dart` replacement expectation) with 1 failure and 3 skips; this failure is outside the workout UI changes. Web release build completed successfully.
+
 - Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
 - Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
 - The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.
