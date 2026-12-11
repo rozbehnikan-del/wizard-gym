@@ -15,6 +15,7 @@ import '../services/media_store.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/body_map.dart';
 import '../widgets/check_in.dart';
 import '../widgets/charts.dart';
@@ -93,7 +94,7 @@ class ProgressScreen extends StatelessWidget {
       bottom: false,
       child: ListView(
         clipBehavior: Clip.none,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.large, 12, AppSpacing.large, 110),
         children: riseAll([
             Row(
               children: [

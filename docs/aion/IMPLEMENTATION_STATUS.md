@@ -12,6 +12,13 @@ See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COM
 
 ## Validation on December 11, 2026
 
+## Phase 5 incremental UI pass
+
+- Applied the approved AION hierarchy to routines and exercise-library section markers.
+- Tokenized routine card geometry and responsive gutters on progress and settings surfaces.
+- Added the shared `AionSectionLabel` primitive so secondary screens can converge on one typography treatment without changing business logic.
+- Focused smoke/theme validation covers home, progress, exercises, settings, routines, tools, train, about, notes, measures and timeline.
+
 - Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
 - Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
 - The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.

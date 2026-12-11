@@ -794,6 +794,15 @@ class ScreenTitle extends StatelessWidget {
       MarqueeText(titleCase(text), style: AppTheme.f(size, weight: FontWeight.w800, color: context.gc.text));
 }
 
+class AionSectionLabel extends StatelessWidget {
+  const AionSectionLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text.toUpperCase(),
+      style: AppTheme.f(11, weight: FontWeight.w700, color: context.gc.textSecondary, letterSpacing: 0.7));
+}
+
 class MarqueeText extends StatefulWidget {
   const MarqueeText(this.text, {super.key, required this.style});
   final String text;

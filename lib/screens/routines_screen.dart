@@ -11,6 +11,7 @@ import '../services/plan_pdf.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/entrance.dart';
 import '../widgets/glass.dart';
@@ -116,9 +117,9 @@ class RoutinesScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SoftCard(
-                        radius: 22,
+                        radius: AppRadius.control,
                         borderColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                         child: Column(children: [for (int i = 0; i < 7; i++) _dayRow(context, gc, i)]),
                       ),
                       if (fit.activeRoutines.isNotEmpty) ...[
@@ -134,7 +135,7 @@ class RoutinesScreen extends StatelessWidget {
     final mine = <Widget>[
       Padding(
         padding: const EdgeInsetsDirectional.only(start: 4),
-        child: Text(t.yourRoutines.toUpperCase(), style: _label(gc)),
+        child: AionSectionLabel(t.yourRoutines),
       ),
       const SizedBox(height: 12),
       if (fit.activeRoutines.isEmpty)
@@ -247,7 +248,7 @@ class RoutinesScreen extends StatelessWidget {
   }
 
   TextStyle _label(GymColors gc) =>
-      AppTheme.f(10.5, weight: FontWeight.w700, color: gc.textTertiary, letterSpacing: 1.4);
+      AppTheme.f(11, weight: FontWeight.w700, color: gc.textSecondary, letterSpacing: 0.7);
 
   void _shareMenu(BuildContext context) {
     final gc = context.gc;

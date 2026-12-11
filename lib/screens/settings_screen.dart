@@ -33,6 +33,7 @@ import '../services/sqlite_reader.dart';
 import '../services/workout_import.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 import '../theme/app_theme.dart';
 import '../services/app_icon.dart';
 import '../services/nfc_tags.dart';
@@ -2413,7 +2414,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     final p = fit.profile;
     final sheet = gc.bgRaised;
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + MediaQuery.of(context).viewInsets.bottom + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpacing.large, 12, AppSpacing.large, 20 + MediaQuery.of(context).viewInsets.bottom + MediaQuery.paddingOf(context).bottom),
       decoration: sheetDecoration(gc),
       child: SheetScroll(
         child: Column(
