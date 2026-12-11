@@ -1,0 +1,18 @@
+# Implementation status
+
+Work in progress on aion-gym/phase-4. This change establishes the product naming, legal attribution and shared design tokens. Android and Web labels, notification fallbacks, localized strings and exported product copy use AION GYM. Backup formats, data identifiers, Android package, server protocols and original exercise assets retain their existing compatibility.
+
+The supplied Figma canvas includes 62 numbered screens. This pass applies its palette, approved wordmark, Today header and workout card styling, and navigation dock styling. The local stash contained the pre-existing edits. The cumulative Phase 4 patch was not found.
+
+Dedicated launcher and maskable assets, the remaining screen-level layout work, end-to-end device parity and iPhone Safari verification remain pending.
+
+[AION GYM rebrand canvas](https://www.figma.com/design/momsw3c1NC5iB3VIQmChNg/AthleteOS-%E2%80%94-CrossFit-V1-Product-Design?node-id=135-2)
+
+See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COMPATIBILITY.md), [design system](DESIGN_SYSTEM.md), [ecosystem boundaries](ECOSYSTEM_ARCHITECTURE.md), and [phases](REBRANDING_PLAN.md).
+
+## Validation on December 11, 2026
+
+- Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
+- Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
+- The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.
+- Flutter widget rendering was inspected at the 390 px Figma width. Browser visual checks, installation, reload persistence and iPhone Safari behavior could not be exercised because no browser session was available for the task.

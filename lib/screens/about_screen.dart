@@ -42,7 +42,7 @@ class AboutScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: riseAll([
             ScreenHeader(
-              title: t.about,
+              title: t.aboutGymmane,
               onBack: fit.backFromAbout,
               titleSize: 18,
               titleSpacing: 1,
@@ -81,8 +81,6 @@ class AboutScreen extends StatelessWidget {
                 style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textTertiary, height: 1.6)),
             const SizedBox(height: AppSpacing.large),
             _credits(gc),
-            const SizedBox(height: 12),
-            const Text(AppBrand.attribution, textAlign: TextAlign.center),
           ];
 
   Widget _sectionLabel(GymColors gc, String label) => Text(label.toUpperCase(),
@@ -97,6 +95,11 @@ class AboutScreen extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.artwork),
             child: Image.asset(AppBrand.wordmark, semanticLabel: AppBrand.name),
+          ),
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            AppBrand.attribution,
+            style: AppTheme.f(13, color: gc.textSecondary),
           ),
         ],
       );
