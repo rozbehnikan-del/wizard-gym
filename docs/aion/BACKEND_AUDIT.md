@@ -211,3 +211,11 @@ The repository is GymMane by InlitX and current product surfaces retain the upst
 5. If hosted multi-tenant requirements are approved, introduce PostgreSQL behind the same revision/state adapter; add AION Identity only then.
 6. Add object storage only when media scale or CDN requirements justify it.
 7. Keep MCP local/read-only; add a separately authenticated gateway only if remote MCP is an approved product requirement.
+
+## Phase 7.3 implementation status
+
+- Hosted environment configuration now fails closed when no password is configured unless explicit `GYMMANE_DEV_LOCAL=true` is used with a loopback host.
+- State writes are serialized per process, revision checks occur inside the write queue, temporary filenames are unique, and pending transaction markers restore the previously committed state/metadata pair on restart.
+- Negative and malformed revision headers are rejected; hosted authenticated spaces can require a revision header while the legacy direct-constructor/test mode remains explicit.
+- Authentication cookies now use random 32-byte tokens, twelve-hour expiry, logout revocation, and restart invalidation through token rotation.
+- The filesystem backend remains explicitly single-process; cross-process locking is not implemented.

@@ -77,6 +77,19 @@ void main() {
     expect(text, '{"a":2}');
   });
 
+  test('dos guardados concurrentes con la misma revisión solo confirman uno', () async {
+    final results = await Future.wait([
+      call('PUT', '/api/state', body: '{"writer":"a"}', headers: {'x-gymmane-base-rev': '0'}),
+      call('PUT', '/api/state', body: '{"writer":"b"}', headers: {'x-gymmane-base-rev': '0'}),
+    ]);
+    expect(results.map((r) => r.$1).toList()..sort(), [200, 409]);
+  });
+
+  test('rechaza una revisión negativa o malformada', () async {
+    expect((await call('PUT', '/api/state', body: '{"a":1}', headers: {'x-gymmane-base-rev': '-1'})).$1, 400);
+    expect((await call('PUT', '/api/state', body: '{"a":1}', headers: {'x-gymmane-base-rev': 'nope'})).$1, 400);
+  });
+
   test('no acepta algo que no sea un objeto JSON', () async {
     final (status, _, _) = await call('PUT', '/api/state', body: 'hola');
     expect(status, 400);

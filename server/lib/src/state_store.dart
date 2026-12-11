@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -26,13 +27,18 @@ class StateStore {
 
   File get _state => File('$dir/state.json');
   File get _meta => File('$dir/state.meta.json');
+  File get _txn => File('$dir/state.transaction.json');
+  File get _txnState => File('$dir/state.transaction.state');
+  File get _txnMeta => File('$dir/state.transaction.meta');
   Directory get _history => Directory('$dir/history');
 
   Snapshot? _cache;
+  Future<void> _writes = Future<void>.value();
 
   Future<void> open() async {
     await Directory(dir).create(recursive: true);
     await _history.create(recursive: true);
+    await _recoverTransaction();
     _cache = await _readDisk();
   }
 
@@ -64,21 +70,63 @@ class StateStore {
   }
 
   Future<WriteResult> write(String text, {int? baseRev, String source = 'web'}) async {
-    final now = current;
-    if (baseRev != null && now.rev != 0 && baseRev != now.rev) return WriteResult.conflict(now.rev);
-    final rev = now.rev + 1;
-    final at = DateTime.now().toUtc();
-    await _keepHistory(now);
-    await _atomic(_state, text);
-    await _atomic(_meta, jsonEncode({'rev': rev, 'savedAt': at.toIso8601String(), 'source': source}));
-    _cache = Snapshot(rev, text, at, source);
-    return WriteResult.ok(rev);
+    final result = Completer<WriteResult>();
+    _writes = _writes.then((_) async {
+      try {
+        final now = current;
+        if (baseRev != null && (baseRev < 0 || (now.rev != 0 && baseRev != now.rev))) {
+          result.complete(WriteResult.conflict(now.rev));
+          return;
+        }
+        final rev = now.rev + 1;
+        final at = DateTime.now().toUtc();
+        await _beginTransaction();
+        await _keepHistory(now);
+        await _atomic(_state, text);
+        await _atomic(_meta, jsonEncode({'rev': rev, 'savedAt': at.toIso8601String(), 'source': source}));
+        await _finishTransaction();
+        _cache = Snapshot(rev, text, at, source);
+        result.complete(WriteResult.ok(rev));
+      } catch (e, st) {
+        if (!result.isCompleted) result.completeError(e, st);
+      }
+    });
+    return result.future;
   }
 
   Future<void> _atomic(File f, String text) async {
-    final tmp = File('${f.path}.tmp');
+    final tmp = File('${f.path}.${DateTime.now().microsecondsSinceEpoch}.tmp');
     await tmp.writeAsString(text, flush: true);
     await tmp.rename(f.path);
+  }
+
+  Future<void> _beginTransaction() async {
+    if (await _state.exists()) await _state.copy(_txnState.path);
+    if (await _meta.exists()) await _meta.copy(_txnMeta.path);
+    await _txn.writeAsString(jsonEncode({'pending': true}), flush: true);
+  }
+
+  Future<void> _finishTransaction() async {
+    for (final f in [_txn, _txnState, _txnMeta]) {
+      if (await f.exists()) await f.delete();
+    }
+  }
+
+  Future<void> _recoverTransaction() async {
+    if (!await _txn.exists()) return;
+    // A pending marker means the last commit was never finalized. Restore the
+    // previous committed pair; never promote an uncommitted temporary file.
+    if (await _txnState.exists()) {
+      await _txnState.copy(_state.path);
+    } else if (await _state.exists()) {
+      await _state.delete();
+    }
+    if (await _txnMeta.exists()) {
+      await _txnMeta.copy(_meta.path);
+    } else if (await _meta.exists()) {
+      await _meta.delete();
+    }
+    await _finishTransaction();
   }
 
   Future<void> _keepHistory(Snapshot before) async {

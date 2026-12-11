@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 
 import 'config.dart';
 import 'media_store.dart';
@@ -15,7 +14,7 @@ import 'state_store.dart';
 const serverVersion = '1.1.0';
 
 class Space {
-  Space({required this.person, required this.dataDir, required this.syncDir, required this.password, required int keepDays})
+  Space({required this.person, required this.dataDir, required this.syncDir, required this.password, required int keepDays, required this.requireRevision})
       : store = StateStore(dataDir, keepDays: keepDays),
         media = MediaFiles('$dataDir/media');
 
@@ -23,10 +22,13 @@ class Space {
   final String dataDir;
   final String? syncDir;
   final String? password;
+  final bool requireRevision;
   final StateStore store;
   final MediaFiles media;
   PhoneSync? sync;
   String? _token;
+  DateTime? _tokenExpires;
+  final Set<String> _revoked = {};
 
   String get base => person == null ? '/' : '/${person!.name}/';
 
@@ -60,13 +62,23 @@ class Space {
         key = List<int>.generate(32, (_) => random.nextInt(256));
         await file.writeAsString(base64.encode(key), flush: true);
       }
-      _token = base64Url.encode(Hmac(sha256, key).convert(utf8.encode(pass)).bytes).replaceAll('=', '');
+      _rotateToken();
     }
     final dir = syncDir;
     if (dir != null) {
       sync = PhoneSync(syncDir: dir, dataDir: dataDir, store: store, media: media);
       await sync!.start();
     }
+  }
+
+  void _rotateToken() {
+    final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+    _token = base64Url.encode(bytes).replaceAll('=', '');
+    _tokenExpires = DateTime.now().toUtc().add(const Duration(hours: 12));
+  }
+
+  void revoke(String value) {
+    if (value.isNotEmpty) _revoked.add(value);
   }
 }
 
@@ -120,7 +132,8 @@ class GymManeServer {
             dataDir: config.dataDir,
             syncDir: config.syncDir,
             password: config.password,
-            keepDays: config.keepDays),
+            keepDays: config.keepDays,
+            requireRevision: !config.legacyStateWrites && config.password != null),
       ];
     }
     final taken = {'api', 'index.html'};
@@ -143,7 +156,8 @@ class GymManeServer {
       await mark.writeAsString(owner, flush: true);
     }
     Space at(Person p, String dir, String? sync) => Space(
-        person: p, dataDir: dir, syncDir: sync, password: p.password ?? config.password, keepDays: config.keepDays);
+        person: p, dataDir: dir, syncDir: sync, password: p.password ?? config.password, keepDays: config.keepDays,
+        requireRevision: !config.legacyStateWrites && (p.password ?? config.password) != null);
     return [
       for (final p in config.people)
         if (p.name == owner)
@@ -217,6 +231,11 @@ class GymManeServer {
     if (rest == '/api/health') return _json(res, {'ok': true});
     if (rest == '/login' && req.method == 'POST') return _login(req, space);
     if (rest == '/logout') {
+      final cookieHeader = req.headers.value(HttpHeaders.cookieHeader) ?? '';
+      for (final part in cookieHeader.split(';')) {
+        final eq = part.indexOf('=');
+        if (eq >= 0 && part.substring(0, eq).trim() == space.cookie) space.revoke(part.substring(eq + 1).trim());
+      }
       _setCookie(req, space, '', 0);
       res.statusCode = HttpStatus.seeOther;
       res.headers
@@ -265,7 +284,10 @@ class GymManeServer {
       await Future<void>.delayed(const Duration(milliseconds: 800));
       return _loginPage(res, space, wrong: true);
     }
-    if (pass != null) _setCookie(req, space, space.token!, 400 * 24 * 3600);
+    if (pass != null) {
+      space._rotateToken();
+      _setCookie(req, space, space.token!, 12 * 3600);
+    }
     res.statusCode = HttpStatus.seeOther;
     res.headers
       ..set('cache-control', 'no-store')
@@ -289,7 +311,8 @@ class GymManeServer {
       for (final part in line.split(';')) {
         final eq = part.indexOf('=');
         if (eq < 0 || part.substring(0, eq).trim() != space.cookie) continue;
-        if (token != null && _same(part.substring(eq + 1).trim(), token)) return true;
+        final candidate = part.substring(eq + 1).trim();
+        if (token != null && !_revoked(space, candidate) && _same(candidate, token)) return true;
       }
     }
     final header = req.headers.value(HttpHeaders.authorizationHeader) ?? '';
@@ -305,6 +328,9 @@ class GymManeServer {
       return false;
     }
   }
+
+  bool _revoked(Space space, String candidate) =>
+      space._revoked.contains(candidate) || space._tokenExpires == null || DateTime.now().toUtc().isAfter(space._tokenExpires!);
 
   static bool _same(String a, String b) {
     final x = utf8.encode(a);
@@ -371,7 +397,14 @@ class GymManeServer {
         if (bytes == null) return _json(res, {'error': 'too large'}, status: HttpStatus.requestEntityTooLarge);
         final text = utf8.decode(bytes, allowMalformed: false);
         if (!StateStore.isValid(text)) return _json(res, {'error': 'invalid'}, status: HttpStatus.badRequest);
-        final base = int.tryParse(req.headers.value('x-gymmane-base-rev') ?? '');
+        final rawBase = req.headers.value('x-gymmane-base-rev');
+        if (space.requireRevision && (rawBase == null || rawBase.isEmpty)) {
+          return _json(res, {'error': 'revision required'}, status: HttpStatus.preconditionRequired);
+        }
+        final base = rawBase == null || rawBase.isEmpty ? null : int.tryParse(rawBase);
+        if (rawBase != null && (base == null || base < 0)) {
+          return _json(res, {'error': 'invalid revision'}, status: HttpStatus.badRequest);
+        }
         final result = await store.write(text, baseRev: base);
         if (result.conflict) return _json(res, {'rev': result.rev}, status: HttpStatus.conflict);
         sync?.changed();

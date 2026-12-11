@@ -39,6 +39,7 @@ class Config {
     required this.syncDir,
     required this.password,
     required this.keepDays,
+    this.legacyStateWrites = true,
     this.people = const [],
   });
 
@@ -49,6 +50,7 @@ class Config {
   final String? syncDir;
   final String? password;
   final int keepDays;
+  final bool legacyStateWrites;
   final List<Person> people;
 
   factory Config.fromEnvironment([Map<String, String>? env]) {
@@ -61,15 +63,27 @@ class Config {
     final here = File(Platform.resolvedExecutable).parent.path;
     final data = read('GYMMANE_DATA') ?? '$here${Platform.pathSeparator}data';
     final sync = read('GYMMANE_SYNC');
+    final host = read('GYMMANE_HOST') ?? '0.0.0.0';
+    final localDev = read('GYMMANE_DEV_LOCAL') == 'true';
+    final password = read('GYMMANE_PASSWORD');
+    final people = parsePeople(read('GYMMANE_PEOPLE'));
+    final loopback = host == '127.0.0.1' || host == '::1' || host == 'localhost';
+    if (!localDev && (password == null && people.every((p) => p.password == null))) {
+      throw FormatException('Authentication is required outside explicit localhost development mode. Set passwords for all people or GYMMANE_DEV_LOCAL=true with a loopback host.');
+    }
+    if (localDev && !loopback) {
+      throw FormatException('GYMMANE_DEV_LOCAL=true is only allowed with a loopback GYMMANE_HOST.');
+    }
     return Config(
       port: int.tryParse(read('GYMMANE_PORT') ?? read('PORT') ?? '') ?? 8080,
-      host: read('GYMMANE_HOST') ?? '0.0.0.0',
+      host: host,
       dataDir: data,
       webDir: read('GYMMANE_WEB') ?? '$here${Platform.pathSeparator}web',
       syncDir: sync == 'off' ? null : sync ?? '$data${Platform.pathSeparator}sync',
-      password: read('GYMMANE_PASSWORD'),
+      password: password,
       keepDays: int.tryParse(read('GYMMANE_KEEP_DAYS') ?? '') ?? 30,
-      people: parsePeople(read('GYMMANE_PEOPLE')),
+      people: people,
+      legacyStateWrites: read('GYMMANE_LEGACY_STATE_WRITES') == 'true',
     );
   }
 
