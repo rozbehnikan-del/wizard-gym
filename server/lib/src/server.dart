@@ -14,7 +14,7 @@ import 'state_store.dart';
 const serverVersion = '1.1.0';
 
 class Space {
-  Space({required this.person, required this.dataDir, required this.syncDir, required this.password, required int keepDays, required this.requireRevision})
+  Space({required this.person, required this.dataDir, required this.syncDir, required this.password, required int keepDays, required this.requireRevision, required this.hosted, required this.trustedProxies})
       : store = StateStore(dataDir, keepDays: keepDays),
         media = MediaFiles('$dataDir/media');
 
@@ -23,6 +23,8 @@ class Space {
   final String? syncDir;
   final String? password;
   final bool requireRevision;
+  final bool hosted;
+  final Set<String> trustedProxies;
   final StateStore store;
   final MediaFiles media;
   PhoneSync? sync;
@@ -133,7 +135,9 @@ class GymManeServer {
             syncDir: config.syncDir,
             password: config.password,
             keepDays: config.keepDays,
-            requireRevision: !config.legacyStateWrites && config.password != null),
+            requireRevision: !config.legacyStateWrites && config.password != null,
+            hosted: config.hosted,
+            trustedProxies: config.trustedProxies),
       ];
     }
     final taken = {'api', 'index.html'};
@@ -157,7 +161,9 @@ class GymManeServer {
     }
     Space at(Person p, String dir, String? sync) => Space(
         person: p, dataDir: dir, syncDir: sync, password: p.password ?? config.password, keepDays: config.keepDays,
-        requireRevision: !config.legacyStateWrites && (p.password ?? config.password) != null);
+        requireRevision: !config.legacyStateWrites && (p.password ?? config.password) != null,
+        hosted: config.hosted,
+        trustedProxies: config.trustedProxies);
     return [
       for (final p in config.people)
         if (p.name == owner)
@@ -228,6 +234,19 @@ class GymManeServer {
 
   Future<void> _serve(HttpRequest req, Space space, String rest) async {
     final res = req.response;
+    if (space.hosted && space.password != null && !_isHttps(req, space)) {
+      res.statusCode = HttpStatus.upgradeRequired;
+      res.headers.set('cache-control', 'no-store');
+      res.write('HTTPS required');
+      return;
+    }
+    final unsafe = req.method == 'POST' || req.method == 'PUT' || req.method == 'DELETE' || req.method == 'PATCH';
+    if (unsafe && space.hosted && !_sameOrigin(req, space)) {
+      res.statusCode = HttpStatus.forbidden;
+      res.headers.set('cache-control', 'no-store');
+      res.write('origin rejected');
+      return;
+    }
     if (rest == '/api/health') return _json(res, {'ok': true});
     if (rest == '/login' && req.method == 'POST') return _login(req, space);
     if (rest == '/logout') {
@@ -295,8 +314,7 @@ class GymManeServer {
   }
 
   void _setCookie(HttpRequest req, Space space, String value, int maxAge) {
-    final secure = req.requestedUri.scheme == 'https' ||
-        (req.headers.value('x-forwarded-proto') ?? '').toLowerCase().startsWith('https');
+    final secure = _isHttps(req, space) || space.hosted;
     req.response.headers.add(
         'set-cookie',
         '${space.cookie}=$value; Path=${space.base}; Max-Age=$maxAge; HttpOnly; SameSite=Lax'
@@ -327,6 +345,23 @@ class GymManeServer {
     } catch (_) {
       return false;
     }
+  }
+
+  bool _isHttps(HttpRequest req, Space space) {
+    if (req.requestedUri.scheme == 'https') return true;
+    final remote = req.connectionInfo?.remoteAddress.address;
+    if (remote == null || !space.trustedProxies.contains(remote)) return false;
+    return (req.headers.value('x-forwarded-proto') ?? '').split(',').first.trim().toLowerCase() == 'https';
+  }
+
+  bool _sameOrigin(HttpRequest req, Space space) {
+    final cookies = req.headers.value(HttpHeaders.cookieHeader) ?? '';
+    if (!cookies.contains('${space.cookie}=')) return true;
+    final origin = req.headers.value('origin');
+    if (origin == null || origin.isEmpty) return false;
+    final proto = _isHttps(req, space) ? 'https' : 'http';
+    final host = req.headers.value('host');
+    return host != null && origin == '$proto://$host';
   }
 
   bool _revoked(Space space, String candidate) =>

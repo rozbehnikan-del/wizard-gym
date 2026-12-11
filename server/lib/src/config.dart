@@ -40,6 +40,8 @@ class Config {
     required this.password,
     required this.keepDays,
     this.legacyStateWrites = true,
+    this.hosted = false,
+    this.trustedProxies = const {},
     this.people = const [],
   });
 
@@ -51,6 +53,8 @@ class Config {
   final String? password;
   final int keepDays;
   final bool legacyStateWrites;
+  final bool hosted;
+  final Set<String> trustedProxies;
   final List<Person> people;
 
   factory Config.fromEnvironment([Map<String, String>? env]) {
@@ -74,6 +78,7 @@ class Config {
     if (localDev && !loopback) {
       throw FormatException('GYMMANE_DEV_LOCAL=true is only allowed with a loopback GYMMANE_HOST.');
     }
+    final proxies = (read('GYMMANE_TRUSTED_PROXIES') ?? '').split(',').map((x) => x.trim()).where((x) => x.isNotEmpty).toSet();
     return Config(
       port: int.tryParse(read('GYMMANE_PORT') ?? read('PORT') ?? '') ?? 8080,
       host: host,
@@ -84,6 +89,8 @@ class Config {
       keepDays: int.tryParse(read('GYMMANE_KEEP_DAYS') ?? '') ?? 30,
       people: people,
       legacyStateWrites: read('GYMMANE_LEGACY_STATE_WRITES') == 'true',
+      hosted: !localDev && !loopback,
+      trustedProxies: proxies,
     );
   }
 
