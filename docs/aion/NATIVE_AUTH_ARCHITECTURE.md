@@ -1,12 +1,12 @@
 # AION GYM Native Authentication Architecture
 
-Status: proposal only (Phase 7.4.2). No application, backend, dependency, or Android source changes are included in this phase.
+Status: backend design implemented in Phase 7.4.2A and remediated/validated in Phase 7.4.2A.1. Native Flutter authentication and uploads remain unimplemented.
 
 ## Executive decision
 
-The current backend authentication contract is browser-oriented and is not safe as a production native-client contract. It provides a random, in-memory cookie session and password Basic authentication, but no token issuance, refresh rotation, device sessions, or persistent revocation. Native clients must not reuse browser cookies, Basic credentials, or fitness-state storage for credentials.
+The existing browser contract remains available, and an additive opaque-token API now supports native authentication. Native clients must not reuse browser cookies, Basic credentials, or fitness-state storage for credentials.
 
-The recommended additive design is a server-managed opaque-token session API. Short-lived access tokens authorize the existing person-space routes; rotating refresh tokens renew sessions and support replay detection and device revocation. Browser cookie authentication, same-origin CSRF checks, and existing Web `ServerLink` behavior remain unchanged. Native synchronization uploads remain disabled until the existing pending-state loss on HTTP 409 is fixed.
+The backend token contract is implemented, but Android secure storage, client refresh coordination, and device UI have not been validated. Native read-only connectivity must use this token contract over HTTPS; it must not silently enable state uploads.
 
 ## Current implementation
 
@@ -14,11 +14,9 @@ The recommended additive design is a server-managed opaque-token session API. Sh
 - Cookie tokens are random, expire after approximately 12 hours, are revoked on logout, and are held in memory; server restart invalidates them.
 - Hosted mode fails closed unless explicit loopback development mode is enabled. Hosted authenticated requests require HTTPS (including an explicitly configured trusted proxy), and cookie-authenticated unsafe requests require an exact same-origin `Origin`.
 - Web requests use browser-managed cookies and same-origin fetch. The shared `SyncTransport` currently has a Web fetch implementation and an unavailable native stub.
-- Local workout data remains offline-first in the existing store. Native credentials are not currently persisted because native authentication is not implemented.
+- Local workout data remains available through the existing offline-first store. Native credentials are not yet implemented in Flutter.
 
-The existing contract is adequate for the current local/Web workflow, but not for native production use. Basic authentication would repeatedly expose a password and has no device lifecycle. In-memory sessions cannot provide durable revocation or coordinated multi-device refresh. Read-only native connectivity may be evaluated separately, but it must use the proposed token contract over HTTPS; it must not silently enable state uploads.
-
-## Proposed backend API (additive)
+## Implemented backend API (additive)
 
 All native endpoints require HTTPS in hosted mode and return non-sensitive generic errors. Passwords and tokens are never logged.
 
@@ -44,7 +42,7 @@ Bearer access token or refresh token for the current session. Revokes that sessi
 
 ### `GET /api/auth/native/sessions`
 
-Bearer access token. Returns non-secret metadata only: session/device ID, display name, created/last-used times, expiry, and revoked status where appropriate.
+Bearer access token. Returns non-secret metadata only: stable session/device ID, display name, creation time, refresh expiry, and revoked status.
 
 ### `DELETE /api/auth/native/sessions/{sessionId}`
 
@@ -56,12 +54,12 @@ Existing `/api/info`, `/api/rev`, `/api/state`, and media/synchronization routes
 
 - Tokens are at least 32 cryptographically random bytes, encoded as base64url. Only a SHA-256/HMAC-derived token hash is stored; raw access or refresh tokens are never stored at rest.
 - Access-token lifetime: 15 minutes (configurable only within a bounded secure range). Keep the access token in memory where possible.
-- Refresh-token lifetime: 30 days of inactivity with a 60-day absolute session-family limit; both are server enforced.
+- Refresh-token lifetime: 30 days absolute from initial login; refresh rotation does not extend the family expiry.
 - Each refresh rotates the token and records a one-time token hash, family ID, session/device ID, person-space, issued/expiry/revocation timestamps, and last-use metadata.
-- Reuse detection revokes the entire family, records a security event without token material, and requires interactive login.
+- Reuse detection revokes the entire family and requires interactive login. Security-event logging is not implemented.
 - Session metadata and revocation survive restart in the protected existing data directory. This remains a filesystem-backed, single-server-process design; cross-process deployment is not supported without a tested lock/store.
 - Device-specific revocation is separate from account/space isolation. A token is valid only for its recorded person-space and session family.
-- Rate limits apply to failed login, refresh abuse, and session-management endpoints. Password comparison and token lookup should be constant-time where applicable.
+- Failed native logins use the existing in-memory per-space lockout. Refresh and session-management endpoints have no independent rate limit yet. Access and refresh token lookups compare SHA-256 hashes of high-entropy opaque tokens.
 - Native requests must use HTTPS. Forwarded scheme/host is trusted only from configured proxy addresses; untrusted forwarded headers cannot make an HTTP request appear secure.
 
 ## Native Flutter design
@@ -80,7 +78,7 @@ Web continues to use browser cookies, same-origin requests, exact-origin CSRF va
 
 ## Release-blocking synchronization defect
 
-The current `ServerLink` clears `_pending` when a state PUT receives HTTP `409`, then pulls remote state. This can discard local unsynchronized data. It is a release-blocking data-loss defect. Do not enable automatic native state uploads until pending state is durable, conflicts are surfaced/retained, and concurrent and restart scenarios are tested. Authentication, session lifecycle, and read-only health/info/revision retrieval may be validated independently.
+The current `ServerLink` clears `_pending` when a state PUT receives HTTP `409`, then pulls remote state. Its callback applies the remote state without honoring the conflict flag. This can discard local unsynchronized data. It is a release-blocking data-loss defect. Do not enable automatic native state uploads until pending state is durable, conflicts are surfaced/retained, and concurrent and restart scenarios are tested. Authentication, session lifecycle, and read-only health/info/revision retrieval may be validated independently.
 
 ## Future AION Identity compatibility
 
@@ -132,6 +130,6 @@ Backend tests must cover successful/failed login, expiry, token-hash-at-rest, re
 - Read-only native connectivity is demonstrated with synthetic data before any upload capability.
 - Durable pending/conflict handling and the HTTP 409 data-loss defect are fixed and tested before native uploads are enabled.
 
-## Approval gate
+## Current implementation status
 
-This phase intentionally makes no source or dependency changes. Approval is requested for the additive endpoint/session design, secure-storage approach, and the staged migration above. After explicit approval, implementation can proceed in the exact files listed above, with native synchronization still disabled until the data-loss gate is separately accepted.
+The backend token API is implemented and its security-focused remediation/tests are recorded in [NATIVE_AUTH_BACKEND.md](NATIVE_AUTH_BACKEND.md). The native Flutter secure-storage approach still requires a design decision before adding dependencies or platform-channel code. Native state writes remain blocked by durable outbox and conflict recovery work.

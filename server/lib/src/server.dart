@@ -354,7 +354,6 @@ class GymManeServer {
   }
 
   bool _isHttps(HttpRequest req, Space space) {
-    if (req.requestedUri.scheme == 'https') return true;
     final remote = req.connectionInfo?.remoteAddress.address;
     if (remote == null || !space.trustedProxies.contains(remote)) return false;
     return (req.headers.value('x-forwarded-proto') ?? '').split(',').first.trim().toLowerCase() == 'https';
@@ -362,6 +361,7 @@ class GymManeServer {
 
   Future<void> _nativeAuth(HttpRequest req, Space space, String route) async {
     final res = req.response;
+    res.headers.set('cache-control', 'no-store');
     if (space.hosted && !_isHttps(req, space)) return _json(res, {'error': 'https required'}, status: HttpStatus.upgradeRequired);
     if (route == 'login' && req.method == 'POST') {
       if (space.locked) return _json(res, {'error': 'too many attempts'}, status: HttpStatus.tooManyRequests);
@@ -370,7 +370,12 @@ class GymManeServer {
       if (password is! String || space.password == null || !_same(password, space.password!)) {
         space.failed(); return _json(res, {'error': 'invalid credentials'}, status: HttpStatus.unauthorized);
       }
-      final name = input?['device_name'] is String ? input!['device_name'] as String : 'Native device';
+      final requestedName = input?['device_name'];
+      if (requestedName != null &&
+          (requestedName is! String || requestedName.length > 100)) {
+        return _json(res, {'error': 'invalid device name'}, status: HttpStatus.badRequest);
+      }
+      final name = requestedName as String? ?? 'Native device';
       return _tokenJson(res, await space.auth.create(deviceName: name));
     }
     if (route == 'refresh' && req.method == 'POST') {
@@ -382,12 +387,20 @@ class GymManeServer {
     }
     final session = _bearerSession(req, space);
     if (route == 'logout' && req.method == 'POST') {
-      if (session != null) await space.auth.revoke(session.id);
+      if (session != null) {
+        await space.auth.revoke(session.id);
+      } else {
+        final input = await _jsonBody(req, 8192);
+        final token = input?['refresh_token'];
+        if (token is String && token.isNotEmpty) {
+          await space.auth.revokeByRefresh(token);
+        }
+      }
       res.statusCode = HttpStatus.noContent; return;
     }
     if (route == 'sessions' && req.method == 'GET') {
       if (session == null) return _json(res, {'error': 'unauthorized'}, status: HttpStatus.unauthorized);
-      return _json(res, {'sessions': space.auth.sessions.map((s) => {'id': s.id, 'device_id': s.deviceId, 'device_name': s.deviceName, 'created': s.created.toIso8601String(), 'revoked': s.revoked}).toList()});
+      return _json(res, {'sessions': space.auth.sessions.map((s) => {'id': s.id, 'device_id': s.deviceId, 'device_name': s.deviceName, 'created': s.created.toIso8601String(), 'expires': s.refreshExpires.toIso8601String(), 'revoked': s.revoked}).toList()});
     }
     if (route.startsWith('sessions/') && req.method == 'DELETE') {
       if (session == null) return _json(res, {'error': 'unauthorized'}, status: HttpStatus.unauthorized);

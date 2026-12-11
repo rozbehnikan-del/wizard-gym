@@ -1,39 +1,53 @@
-# Native Backend Token Authentication
+# Native backend token authentication
 
-Status: Phase 7.4.2A implementation. Native authentication is implemented in the Dart backend only; Flutter native credentials and automatic uploads remain disabled.
+Status: Phase 7.4.2A implementation; Phase 7.4.2A.1 remediation and validation complete locally. Native Flutter credentials and automatic uploads remain disabled.
 
 ## Implemented contracts
 
-The person-space routes now expose additive endpoints:
+Person-space routes expose these additive endpoints:
 
-- `POST /api/auth/native/login` accepts a password and optional device name and returns a Bearer access token, rotating refresh token, session ID, device ID, and lifetimes.
-- `POST /api/auth/native/refresh` consumes a refresh token and issues a new access/refresh pair.
-- `POST /api/auth/native/logout` revokes the current session family.
-- `GET /api/auth/native/sessions` lists non-secret device/session metadata.
-- `DELETE /api/auth/native/sessions/{id}` revokes a device session family.
+- `POST /api/auth/native/login`: password plus optional device name (maximum 100 characters); returns opaque Bearer access token, rotating refresh token, stable session/device IDs, and lifetimes.
+- `POST /api/auth/native/refresh`: consumes a refresh token and issues a new access/refresh pair.
+- `POST /api/auth/native/logout`: accepts a valid Bearer access token or a JSON refresh token and revokes its complete session family. It is idempotent.
+- `GET /api/auth/native/sessions`: lists non-secret metadata, with one row per device session family.
+- `DELETE /api/auth/native/sessions/{id}`: revokes the selected device session family.
 
-Bearer access tokens are accepted by existing protected API routes. Browser cookie authentication, Basic compatibility, same-origin CSRF checks, and HTTPS/trusted-proxy enforcement are unchanged.
+Bearer access tokens are accepted by existing protected API routes. Browser cookie authentication, Basic compatibility, same-origin CSRF checks, and existing ZIP/Syncthing paths remain available.
 
 ## Token and storage lifecycle
 
-Tokens contain 256 bits of cryptographically secure random material. Only SHA-256 token hashes are persisted in `<space>/native_sessions.json`; plaintext tokens exist only in the login/refresh response. Access tokens expire after 15 minutes. A refresh session expires after 30 days and rotates on every successful refresh. The consumed token remains represented as a revoked session record, allowing replay detection to revoke the complete family. Refresh operations and persistence are serialized per backend process.
+- Tokens contain 256 bits of cryptographically secure random material. Only SHA-256 token hashes are persisted in `<space>/native_sessions.json`; plaintext tokens exist only in login/refresh responses.
+- Access tokens expire after 15 minutes. Refresh sessions have a 30-day absolute expiry measured from initial login; rotation does not extend it.
+- Refresh rotation is serialized within one backend process. Previous refresh hashes remain represented for replay detection; reusing a consumed token revokes every generation in that family.
+- Session IDs remain stable across refresh. Device-session listings collapse token generations and expose only identifiers, device display name, creation/expiry times, and revoked status.
+- Session files are replaced through a temporary file. The complete file is validated before restore; malformed, duplicate-record, or wrong-space data raises an explicit format error and prevents partial restoration.
+- Failed persistence rolls back the corresponding in-memory create/rotate/revoke operation.
+- Session records are isolated from `state.json`, media, ZIP exports, and MCP-visible fitness data.
 
-Session files are atomically replaced with unique temporary files and are separate from `state.json`, media, ZIP exports, and MCP-visible state. Invalid or partially written session files fail closed (no sessions are restored). This filesystem implementation remains single-process; cross-process locking and distributed storage are not provided.
-
-Restart restores only valid persisted session metadata. Revoked, expired, or replayed sessions remain unusable. Passwords, tokens, and workout data are not logged by the new endpoints.
+The filesystem implementation is single-process. It does not provide cross-process locking or distributed session coordination.
 
 ## Configuration and security
 
-No new environment variables or dependencies were added. Existing password configuration, hosted HTTPS enforcement, trusted proxy allowlist, request limits, and login rate limiting remain authoritative. Native endpoints reject hosted HTTP requests with `426 Upgrade Required`. Device IDs are opaque identifiers and are never authentication secrets. Route-space selection and the session's recorded space are checked before access.
+Hosted authenticated routes require HTTPS. The server itself is not a TLS endpoint: forwarded HTTPS is accepted only when the immediate peer address is in `GYMMANE_TRUSTED_PROXIES` and its `X-Forwarded-Proto` begins with `https`. An untrusted forwarded header cannot establish HTTPS.
 
-## Limitations and remaining blockers
+Failed native logins use the existing in-memory, per-space login lockout. Refresh abuse and session-management endpoints do not yet have independent throttles. Passwords and tokens are not logged. The existing cookie and Basic compatibility behavior is unchanged.
 
-- Session records are currently JSON filesystem records and inherit the existing single-server-process restriction.
-- The backend still supports legacy browser Basic authentication where configured; production policy must continue to restrict exposure to HTTPS.
-- Native Flutter secure storage and native UI are Phase 7.4.2B work.
-- The existing `ServerLink` behavior clears pending local state on HTTP 409. This remains a release-blocking data-loss defect; native automatic state uploads are not enabled by this change.
-- Full end-to-end native runtime validation requires the Phase 7.4.2B client work. Synthetic API tests should be added/expanded before production use, especially concurrent refresh, replay, restart, and proxy cases.
+## Validation evidence (2026-12-12)
 
-## Phase 7.4.2B requirements
+With Dart 3.14.2 and `PUB_CACHE=G:\dev-cache\pub`:
 
-Implement Android Keystore-backed refresh-token storage, an HTTPS Bearer transport adapter, single-flight refresh coordination, explicit logout/account switching, and read-only connectivity tests first. Do not enable native state uploads until durable pending-state persistence, conflict retention/UX, and unknown-outcome write handling replace the current 409 data-loss path.
+- Server suite: 27 tests passed.
+- Server analyzer: no issues found.
+- Shared sync package: 4 tests passed.
+- MCP package: 6 tests passed.
+
+Coverage includes token issue/rotation, stable IDs, concurrent refresh/replay, family revocation, restart, malformed all-or-nothing restore, failed-persistence rollback, HTTP Bearer access, refresh logout, device-name limits, person-space isolation, and trusted/untrusted proxy behavior. No Android device, browser, PWA, or hosted deployment validation is claimed.
+
+## Limitations and next milestone
+
+- Native Android secure storage, UI, account switching, and read-only connectivity are Phase 7.4.2B.
+- The current Web `ServerLink` discards pending state on HTTP `409`, while its callback applies the remote snapshot without honoring the conflict flag. This is a confirmed data-loss blocker. Do not enable native writes until durable pending/conflict retention and recovery tests address it.
+- The filesystem session store remains single-process.
+- Basic authentication remains for compatibility and must only be used over a protected HTTPS deployment.
+
+See the [native authentication architecture](NATIVE_AUTH_ARCHITECTURE.md) and [master roadmap](MASTER_ROADMAP.md) for gates and subsequent work.
