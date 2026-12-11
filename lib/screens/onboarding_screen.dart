@@ -25,6 +25,7 @@ import '../widgets/rolling_text.dart';
 import '../widgets/speed_panel.dart';
 import '../widgets/ui_kit.dart';
 import '../app/app_brand.dart';
+import '../theme/app_tokens.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -503,7 +504,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _in(0, Image.asset('assets/img/runner.png', height: 170, opacity: const AlwaysStoppedAnimation(0.9))),
+                  _in(0, ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.artwork),
+                    child: Image.asset(AppBrand.wordmark, excludeFromSemantics: true),
+                  )),
                   const SizedBox(height: 22),
                   _in(1, _label(gc, t.welcomeKicker)),
                   const SizedBox(height: 8),
@@ -556,8 +560,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               _in(
                 0,
                 Center(
-                  child: Image.asset('assets/img/runner.png',
-                      height: 196, opacity: const AlwaysStoppedAnimation(0.9)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(AppBrand.wordmark, excludeFromSemantics: true),
+                  ),
                 ),
               ),
               const SizedBox(height: 26),

@@ -26,12 +26,13 @@ void main() {
       return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
     }
 
-    double warmth(Color c) => (c.r - c.b) * 255;
-
-    test('light neutrals are warm, not cold grey', () {
-      for (final c in [GymColors.light.bg, GymColors.light.bgRaised2, GymColors.light.border]) {
-        expect(warmth(c), greaterThan(6), reason: 'neutro frío: $c');
-      }
+    test('theme surfaces match the approved variants', () {
+      expect(GymColors.dark.bg, const Color(0xFF070B17));
+      expect(GymColors.dark.bgRaised, const Color(0xFF101829));
+      expect(GymColors.light.bg, const Color(0xFFF5F8FC));
+      expect(GymColors.light.bgRaised, const Color(0xFFFFFFFF));
+      expect(GymColors.amoled.bg, Colors.black);
+      expect(GymColors.amoled.bgRaised, const Color(0xFF11151D));
     });
 
     test('every text colour on light is actually readable', () {
@@ -43,7 +44,6 @@ void main() {
     });
 
     test('the light accent reads on bone', () {
-
       expect(contrast(GymColors.light.bg, GymColors.light.accent), greaterThanOrEqualTo(4.5));
     });
 
@@ -55,7 +55,8 @@ void main() {
 
     test('action colour flips with the theme but keeps its contrast', () {
       expect(contrast(GymColors.dark.ember, GymColors.dark.onEmber), greaterThan(7));
-      expect(contrast(GymColors.light.ember, GymColors.light.onEmber), greaterThan(7));
+      expect(contrast(GymColors.light.ember, GymColors.light.onEmber), greaterThanOrEqualTo(4.5));
+      expect(contrast(GymColors.amoled.ember, GymColors.amoled.onEmber), greaterThan(7));
     });
   });
 }

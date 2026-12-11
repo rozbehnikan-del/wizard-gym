@@ -525,8 +525,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
                   ),
                 if (fit.showNav && !wide && MediaQuery.viewInsetsOf(context).bottom < 60) ...[
                   Positioned(
-                    left: 24,
-                    right: 24,
+                    left: AppSpacing.large,
+                    right: AppSpacing.large,
                     bottom: 18 + MediaQuery.viewPaddingOf(context).bottom,
                     child: RepaintBoundary(
                       child: Directionality(textDirection: TextDirection.ltr, child: _NavBar()),
@@ -939,14 +939,15 @@ class _NavBar extends StatefulWidget {
 }
 
 class _NavBarState extends State<_NavBar> {
-  static const height = 68.0;
-  static const _iw = 58.0;
+  static const height = 64.0;
+  static const _preferredItemWidth = 54.0;
   static const _fabW = 48.0;
   static const _routes = ['home', 'progress', 'exercises', 'settings'];
 
   double? _dragX;
   int? _hover;
   int? _pressed;
+  double _itemWidth = _preferredItemWidth;
   double _slotW = 0;
   double _gap = 0;
 
@@ -958,9 +959,9 @@ class _NavBarState extends State<_NavBar> {
 
   double _slotX(int i) => switch (i) {
         0 => 0,
-        1 => _iw + _gap,
-        2 => 2 * _iw + 3 * _gap + _fabW,
-        _ => 3 * _iw + 4 * _gap + _fabW,
+        1 => _itemWidth + _gap,
+        2 => 2 * _itemWidth + 3 * _gap + _fabW,
+        _ => 3 * _itemWidth + 4 * _gap + _fabW,
       };
 
   void _go(int i) => [fit.goHome, fit.goProgress, fit.goExercises, fit.goSettings][i]();
@@ -968,7 +969,7 @@ class _NavBarState extends State<_NavBar> {
   int _nearest(double x) {
     var best = 0;
     for (var i = 1; i < 4; i++) {
-      if ((_slotX(i) + _iw / 2 - x).abs() < (_slotX(best) + _iw / 2 - x).abs()) best = i;
+      if ((_slotX(i) + _itemWidth / 2 - x).abs() < (_slotX(best) + _itemWidth / 2 - x).abs()) best = i;
     }
     return best;
   }
@@ -977,7 +978,7 @@ class _NavBarState extends State<_NavBar> {
     final near = _nearest(x);
     if (near != _hover) HapticFeedback.selectionClick();
     setState(() {
-      _dragX = x.clamp(_iw / 2, _slotW - _iw / 2);
+      _dragX = x.clamp(_itemWidth / 2, _slotW - _itemWidth / 2);
       _hover = near;
     });
   }
@@ -1002,7 +1003,8 @@ class _NavBarState extends State<_NavBar> {
     return LayoutBuilder(
         builder: (context, c) {
           _slotW = c.maxWidth - 28;
-          _gap = ((_slotW - 4 * _iw - _fabW) / 4).clamp(0.0, 40.0);
+          _itemWidth = ((_slotW - _fabW) / 4).clamp(0.0, _preferredItemWidth);
+          _gap = ((_slotW - 4 * _itemWidth - _fabW) / 4).clamp(0.0, 40.0);
           final drag = _dragX;
 
           return Stack(
@@ -1011,16 +1013,9 @@ class _NavBarState extends State<_NavBar> {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(h / 2),
-                    boxShadow: [
-                      BoxShadow(color: const Color(0x66000000), blurRadius: 28, offset: const Offset(0, 10)),
-                    ],
-                  ),
-                  child: GlassSurface(
-                    radius: h / 2,
-                    blur: 30,
-                    tint: fit.dark ? const Color(0xFF131313).withValues(alpha: 0.72) : null,
-                    child: const SizedBox.expand(),
+                    color: gc.navBg,
+                    borderRadius: BorderRadius.circular(AppRadius.sheet),
+                    border: Border.all(color: gc.border),
                   ),
                 ),
               ),
@@ -1031,9 +1026,9 @@ class _NavBarState extends State<_NavBar> {
                 bottom: 0,
                 child: _LiquidPill(
                   left: _slotX(_selectedIndex) - _gap * 0.2,
-                  dragLeft: drag == null ? null : drag - _iw / 2 - _gap * 0.2,
-                  width: _iw + _gap * 0.4,
-                  color: gc.text.withValues(alpha: fit.dark ? 0.13 : 0.08),
+                  dragLeft: drag == null ? null : drag - _itemWidth / 2 - _gap * 0.2,
+                  width: _itemWidth + _gap * 0.4,
+                  color: gc.mutedFill,
                 ),
               ),
               Positioned(
@@ -1044,7 +1039,7 @@ class _NavBarState extends State<_NavBar> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onHorizontalDragStart: (d) {
-                    final fab = 2 * _iw + 2 * _gap + _fabW / 2;
+                    final fab = 2 * _itemWidth + 2 * _gap + _fabW / 2;
                     if ((d.localPosition.dx - fab).abs() < _fabW / 2 + 4) return;
                     HapticFeedback.selectionClick();
                     _dragTo(d.localPosition.dx);
@@ -1109,7 +1104,7 @@ class _NavBarState extends State<_NavBar> {
           duration: Duration(milliseconds: pressed ? 110 : 340),
           curve: pressed ? Curves.easeOut : Curves.easeOutBack,
           child: SizedBox(
-            width: _iw,
+            width: _itemWidth,
             height: height,
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: selected ? 1 : 0, end: selected ? 1 : 0),
@@ -1118,8 +1113,8 @@ class _NavBarState extends State<_NavBar> {
               builder: (context, v, _) => Stack(
                 alignment: Alignment.center,
                 children: [
-                  Opacity(opacity: 0.7 * (1 - v), child: Icon(icon, size: 24, color: gc.text)),
-                  Opacity(opacity: v, child: Icon(iconFill, size: 24, color: gc.text)),
+                  Opacity(opacity: 1 - v, child: Icon(icon, size: 24, color: gc.textSecondary)),
+                  Opacity(opacity: v, child: Icon(iconFill, size: 24, color: gc.accent)),
                 ],
               ),
             ),
@@ -1133,24 +1128,24 @@ class _NavBarState extends State<_NavBar> {
 
   Widget _fab(BuildContext context) {
     final gc = context.gc;
-    return GestureDetector(
-      onTap: () => _play(context),
-      onLongPress: () => showStartSheet(context),
-      child: Container(
-        width: _fabW,
-        height: _fabW,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [gc.accent, gc.brass],
+    return Semantics(
+      button: true,
+      label: t.startTitle,
+      child: GestureDetector(
+        onTap: () => _play(context),
+        onLongPress: () => showStartSheet(context),
+        child: Container(
+          width: _fabW,
+          height: _fabW,
+          decoration: BoxDecoration(
+            color: gc.ember,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(color: gc.emberShadow, blurRadius: 13, offset: const Offset(0, 2)),
+            ],
           ),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(color: gc.accent.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 6)),
-          ],
+          child: Icon(PhosphorIconsFill.play, size: 24, color: gc.onEmber),
         ),
-        child: Icon(PhosphorIconsFill.play, size: 21, color: gc.bg),
       ),
     );
   }

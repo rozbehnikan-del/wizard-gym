@@ -51,6 +51,26 @@ void main() {
     });
   }
 
+  testWidgets('the dock keeps its workout action within a compact viewport', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final semantics = tester.ensureSemantics();
+    try {
+      await visit(tester, 'home');
+      final action = find.bySemanticsLabel(t.startTitle);
+      expect(action, findsOneWidget);
+      final bounds = tester.getRect(action);
+      expect(bounds.width, greaterThanOrEqualTo(48));
+      expect(bounds.left, greaterThanOrEqualTo(0));
+      expect(bounds.right, lessThanOrEqualTo(320));
+      expect(bounds.bottom, lessThanOrEqualTo(720));
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('the share sheet builds a card for every kind', (tester) async {
     for (final kind in ShareKind.values) {
       await tester.pumpWidget(MaterialApp(

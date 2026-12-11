@@ -12,6 +12,7 @@ import '../models/workout.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/charts.dart';
 import '../widgets/day_off_sheet.dart';
 import '../widgets/entrance.dart';
@@ -46,12 +47,12 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         key: const PageStorageKey('home'),
         clipBehavior: Clip.none,
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 116),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.large, 14, AppSpacing.large, 116),
         children: riseAll([
             _topBar(gc),
             const SizedBox(height: 20),
             if (fit.showFocus || fit.todayRoutine?.exerciseIds.isNotEmpty == true) ...[
-              ScrollAway(radius: 26, child: _hero(context, gc)),
+              ScrollAway(radius: AppRadius.panel, child: _hero(context, gc)),
               const SizedBox(height: 14),
             ],
             if (fit.photoDue) ...[
@@ -363,15 +364,15 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(t.today.toUpperCase(),
-                  style: AppTheme.f(10.5,
-                      weight: FontWeight.w700, color: gc.textTertiary, letterSpacing: 1.4)),
+                  style: AppTheme.f(11,
+                      weight: FontWeight.w700, color: gc.textSecondary)),
               const SizedBox(height: 3),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(t.longDate(DateTime.now()),
                     maxLines: 1,
-                    style: AppTheme.f(30, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.8, height: 1.1)),
+                    style: AppTheme.f(27, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.8, height: 1.1)),
               ),
             ],
           ),
@@ -382,7 +383,7 @@ class HomeScreen extends StatelessWidget {
           onTap: fit.goProgress,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-            decoration: BoxDecoration(color: gc.bgRaised, borderRadius: BorderRadius.circular(100)),
+            decoration: BoxDecoration(color: gc.bgRaised2, borderRadius: BorderRadius.circular(100)),
             child: Row(
               children: [
                 SvgPathIcon(Ic.flame, size: 15, color: gc.accent),
@@ -477,43 +478,23 @@ class HomeScreen extends StatelessWidget {
             : t.firstSessionHint);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(AppRadius.panel),
       child: Container(
         decoration: BoxDecoration(
           color: gc.bgRaised,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(AppRadius.panel),
         ),
         child: Stack(
           children: [
-            Positioned(
-              left: -52,
-              top: 34,
-              child: Container(
-                width: 176,
-                height: 176,
-                decoration: BoxDecoration(color: gc.accentSoft, shape: BoxShape.circle),
-              ),
-            ),
-            Positioned(
-              left: 150,
-              top: -44,
-              child: Container(
-                width: 92,
-                height: 92,
-                decoration: BoxDecoration(color: gc.emberSoft, shape: BoxShape.circle),
-              ),
-            ),
-            Positioned(
-              right: 4,
-              top: 12,
-              bottom: 76,
-              child: Opacity(
-                opacity: 0.6,
-                child: Image.asset('assets/img/runner.png', fit: BoxFit.fitHeight),
-              ),
+            PositionedDirectional(
+              end: 8,
+              top: 8,
+              width: 112,
+              height: 105,
+              child: Image.asset('assets/img/runner.png', fit: BoxFit.contain),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -532,32 +513,37 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 7),
                     ],
                     Text(label.toUpperCase(),
-                        style: AppTheme.f(10.5,
-                            weight: FontWeight.w700, color: gc.textTertiary, letterSpacing: 1.4)),
+                        style: AppTheme.f(11,
+                            weight: FontWeight.w800, color: gc.textSecondary)),
                   ]),
                   const SizedBox(height: 9),
                   Padding(
-                    padding: const EdgeInsets.only(right: 96),
+                    padding: const EdgeInsetsDirectional.only(end: 102),
                     child: Text(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTheme.f(30,
+                        style: AppTheme.f(29,
                             weight: FontWeight.w800, color: gc.text, height: 1.1)),
                   ),
                   const SizedBox(height: 7),
-                  Row(children: [
-                    if (isRoutine && rest == null && fit.showMiniBody) ...[
-                      MiniBody(sets: fit.routineMuscleSets(routine), height: 38),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      child: Text(subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.f(13, weight: FontWeight.w500, color: gc.textSecondary)),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 102),
+                    child: Row(
+                      children: [
+                        if (isRoutine && rest == null && fit.showMiniBody) ...[
+                          MiniBody(sets: fit.routineMuscleSets(routine), height: 38),
+                          const SizedBox(width: 10),
+                        ],
+                        Flexible(
+                          child: Text(subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.f(13, weight: FontWeight.w600, color: gc.textSecondary)),
+                        ),
+                      ],
                     ),
-                  ]),
-                  const SizedBox(height: 18),
+                  ),
+                  const SizedBox(height: AppSpacing.large),
                   Row(children: [
                     Expanded(
                       child: PrimaryButton(
@@ -567,9 +553,9 @@ class HomeScreen extends StatelessWidget {
                                 ? t.trainAgain
                                 : t.startWorkout,
                         icon: Ic.play,
-                        height: 52,
-                        bg: done || rest != null ? gc.bgRaised2 : null,
-                        fg: done || rest != null ? gc.text : null,
+                        height: 48,
+                        bg: rest != null ? gc.bgRaised2 : null,
+                        fg: rest != null ? gc.text : null,
                         onTap: next != null
                             ? () => showStartSheet(context)
                             : isRoutine
@@ -581,7 +567,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       RoundAction(
                         label: t.moreOptions,
-                        size: 52,
+                        size: 48,
                         onTap: () => showTodayPlanMenu(context, routine),
                         child: Icon(PhosphorIconsBold.dotsThree, size: 22, color: gc.textSecondary),
                       ),
@@ -598,9 +584,9 @@ class HomeScreen extends StatelessWidget {
 
   Widget _weekCard(BuildContext context, GymColors gc) {
     return SoftCard(
-      radius: 22,
+      radius: AppRadius.control,
       borderColor: Colors.transparent,
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [for (int i = 0; i < 7; i++) _weekDay(context, gc, i)],

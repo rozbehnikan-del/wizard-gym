@@ -88,68 +88,18 @@ class AboutScreen extends StatelessWidget {
   Widget _sectionLabel(GymColors gc, String label) => Text(label.toUpperCase(),
       style: AppTheme.f(10.5, weight: FontWeight.w700, color: gc.textTertiary, letterSpacing: 1.4));
 
-  Widget _hero(GymColors gc) {
-    return Container(
-      height: 178,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: gc.bgRaised,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Stack(
+  Widget _hero(GymColors gc) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned(
-            left: -46,
-            bottom: -56,
-            child: Container(
-              width: 162,
-              height: 162,
-              decoration: BoxDecoration(color: gc.accentSoft, shape: BoxShape.circle),
-            ),
-          ),
-          Positioned(
-            left: 128,
-            top: -42,
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(color: gc.emberSoft, shape: BoxShape.circle),
-            ),
-          ),
-          Positioned(
-            right: 6,
-            top: 14,
-            bottom: 14,
-            child: Opacity(
-              opacity: 0.6,
-              child: Image.asset('assets/img/runner.png', fit: BoxFit.fitHeight),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(AppBrand.name,
-                    style: AppTheme.f(33, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.5)),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: gc.bgRaised2,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Text(t.version(kAppVersion),
-                      style: AppTheme.f(11.5, weight: FontWeight.w600, color: gc.textSecondary)),
-                ),
-              ],
-            ),
+          Text(t.version(kAppVersion),
+              style: AppTheme.f(13, color: gc.textSecondary)),
+          const SizedBox(height: AppSpacing.medium),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.artwork),
+            child: Image.asset(AppBrand.wordmark, semanticLabel: AppBrand.name),
           ),
         ],
-      ),
-    );
-  }
+      );
 
   Widget _group(GymColors gc, List<(IconData, String, String)> rows) {
     return Container(

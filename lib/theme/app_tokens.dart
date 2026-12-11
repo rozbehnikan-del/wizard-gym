@@ -6,6 +6,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
+  static const artwork = 12.0;
   static const control = 16.0;
   static const panel = 20.0;
   static const sheet = 28.0;
