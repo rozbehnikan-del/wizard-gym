@@ -5,7 +5,7 @@ import 'transport.dart';
 bool get transportAvailable => false;
 
 Future<Reply> send(String method, String path, {Uint8List? body, Map<String, String> headers = const {}}) async =>
-    const Reply.failed();
+    const Reply.failed(TransportFailure.unavailable);
 
 String mediaUrl(String name) => '';
 

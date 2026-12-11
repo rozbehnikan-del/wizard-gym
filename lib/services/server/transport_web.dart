@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
@@ -32,16 +33,31 @@ Future<Reply> send(String method, String path, {Uint8List? body, Map<String, Str
             cache: 'no-store',
           ),
         )
-        .toDart;
+        .toDart
+        .timeout(const Duration(seconds: 20));
     if (res.status == 401) web.window.location.reload();
     final buffer = await res.arrayBuffer().toDart;
-    return Reply(res.status, buffer.toDart.asUint8List(), {
+    final status = res.status;
+    final failure = status == 401
+        ? TransportFailure.unauthorized
+        : status == 403
+            ? TransportFailure.forbidden
+            : status == 409
+                ? TransportFailure.conflict
+                : status >= 400 && status < 500
+                    ? TransportFailure.rejected
+                    : status >= 500
+                        ? TransportFailure.server
+                        : TransportFailure.none;
+    return Reply(status, buffer.toDart.asUint8List(), {
       'x-gymmane-rev': res.headers.get('x-gymmane-rev') ?? '',
       'x-gymmane-source': res.headers.get('x-gymmane-source') ?? '',
       'content-type': res.headers.get('content-type') ?? '',
-    });
+    }, failure: failure);
+  } on TimeoutException {
+    return const Reply.failed(TransportFailure.timeout);
   } catch (_) {
-    return const Reply.failed();
+    return const Reply.failed(TransportFailure.network);
   }
 }
 

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'transport_stub.dart' if (dart.library.js_interop) 'transport_web.dart' as net;
+import 'transport.dart';
 
 class ServerLink extends ChangeNotifier {
   ServerLink._();
@@ -32,8 +33,9 @@ class ServerLink extends ChangeNotifier {
     if (!kIsWeb || !net.transportAvailable) return;
     final r = await net.send('GET', 'api/state');
     if (r.status == 204 || (r.ok && (r.headers['content-type'] ?? '').contains('json'))) {
+      if (r.status != 204 && r.revision == null) return;
       available = true;
-      rev = int.tryParse(r.headers['x-gymmane-rev'] ?? '') ?? 0;
+      rev = r.revision ?? 0;
       remoteText = r.status == 204 ? null : utf8.decode(r.bytes ?? Uint8List(0));
     }
   }
@@ -74,10 +76,16 @@ class ServerLink extends ChangeNotifier {
             body: Uint8List.fromList(utf8.encode(text)),
             headers: {'content-type': 'application/json', 'x-gymmane-base-rev': '$rev'});
         if (r.ok) {
+          final nextRev = _responseRevision(r);
+          if (nextRev == null || r.bytes == null) {
+            _setOnline(false);
+            _pending ??= text;
+            break;
+          }
           _setOnline(true);
           wait = 2;
           try {
-            rev = (jsonDecode(utf8.decode(r.bytes!))['rev'] as num).toInt();
+            rev = nextRev;
           } catch (_) {}
           remoteText = text;
           savedAt = DateTime.now();
@@ -116,10 +124,22 @@ class ServerLink extends ChangeNotifier {
   Future<void> _pull({bool conflict = false}) async {
     final r = await net.send('GET', 'api/state');
     if (!r.ok || r.bytes == null) return;
-    rev = int.tryParse(r.headers['x-gymmane-rev'] ?? '') ?? rev;
+    final nextRev = r.revision;
+    if (nextRev == null || nextRev < 0) return;
+    rev = nextRev;
     final text = utf8.decode(r.bytes!);
     remoteText = text;
     onRemote?.call(text, conflict: conflict, fromPhone: r.headers['x-gymmane-source'] == 'phone');
+  }
+
+  int? _responseRevision(TransportReply r) {
+    if (r.bytes == null) return null;
+    try {
+      final value = (jsonDecode(utf8.decode(r.bytes!)) as Map)['rev'];
+      return value is num && value >= 0 ? value.toInt() : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<Map<String, dynamic>?> _json(String method, String path) async {
