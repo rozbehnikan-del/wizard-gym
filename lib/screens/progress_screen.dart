@@ -66,6 +66,7 @@ class ProgressScreen extends StatelessWidget {
     final cards = <Widget>[
       if (fit.sessions.isEmpty) _setupCard(context, gc),
       _heroRow(context, gc, change, bw),
+      _performancePulse(gc),
       _consistency(context, gc),
       _totals(gc),
       const _MuscleMapCard(),
@@ -114,6 +115,8 @@ class ProgressScreen extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             _heroRow(context, gc, change, bw),
+            const SizedBox(height: 12),
+            _performancePulse(gc),
             const SizedBox(height: 12),
             _consistency(context, gc),
             const SizedBox(height: 12),
@@ -245,6 +248,43 @@ class ProgressScreen extends StatelessWidget {
       const SizedBox(width: 3),
       Text('${pct.abs()}%', style: AppTheme.f(11, weight: FontWeight.w700, color: color)),
     ]);
+  }
+
+  Widget _performancePulse(GymColors gc) {
+    final start = fit.weekStartDate;
+    final week = fit.sessions.where((s) {
+      final d = DateTime(s.day.year, s.day.month, s.day.day);
+      return !d.isBefore(start) && d.difference(start).inDays < 7;
+    }).toList();
+    final minutes = week.fold<int>(0, (sum, s) => sum + (s.durationSec ~/ 60));
+    final sets = week.fold<int>(0, (sum, s) => sum + s.exercises.fold<int>(0, (n, e) => n + e.workingSets.length));
+    final cells = <(String, String, String)>[
+      (t.thisWeekTitle, '${week.length}', t.allTimeSessions),
+      (t.duration, '$minutes', 'min'),
+      (t.setsCaps, '$sets', t.allTimeSets),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
+      decoration: BoxDecoration(color: gc.bgRaised, borderRadius: BorderRadius.circular(AppRadius.panel)),
+      child: Row(children: [
+        for (var i = 0; i < cells.length; i++) ...[
+          if (i > 0) Container(width: 1, height: 34, color: gc.border),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(cells[i].$1.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: AppTheme.f(10, weight: FontWeight.w700, color: gc.textSecondary, letterSpacing: 0.7)),
+              const SizedBox(height: 4),
+              Ltr(child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Text(cells[i].$2, style: AppTheme.f(21, weight: FontWeight.w800, color: gc.text)),
+                const SizedBox(width: 4),
+                Flexible(child: Text(cells[i].$3, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppTheme.f(10.5, weight: FontWeight.w500, color: gc.textTertiary))),
+              ])),
+            ]),
+          ),
+        ],
+      ]),
+    );
   }
 
   Widget _heroRow(BuildContext context, GymColors gc, int? change, List<double> bw) {

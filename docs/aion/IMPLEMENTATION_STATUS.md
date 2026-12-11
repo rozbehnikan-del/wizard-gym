@@ -27,6 +27,12 @@ See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COM
 - Completion continues to render only persisted duration, sets, volume, records, streak and progression data.
 - Focused workout/session regressions passed: 65 tests. Full suite reached the existing timeline/media failure (`timeline_test.dart` replacement expectation) with 1 failure and 3 skips; this failure is outside the workout UI changes. Web release build completed successfully.
 
+## Phase 5.3 performance analytics
+
+- Added a data-backed weekly performance pulse to Progress, showing this week's session count, logged duration, and working-set count from persisted sessions only. The pulse is responsive in the existing mobile and desktop card flows and inherits all three theme palettes.
+- Existing volume, bodyweight, consistency heatmap, totals, muscle map/radar, records, measures, history, calendar, and exercise-history routes remain wired to their current calculations and interactions.
+- Focused analytics coverage: history, records, timeline body, and timeline tests. The timeline replacement test is intermittent in the full grouped run but passes in isolation; `MediaStore` and the test are unchanged from the pre-analytics baseline, so no unrelated fix was applied.
+
 - Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
 - Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
 - The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.
