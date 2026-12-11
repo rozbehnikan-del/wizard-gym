@@ -65,6 +65,8 @@ import '../widgets/liquid_notch.dart';
 import '../widgets/start_countdown.dart';
 import '../widgets/ui_kit.dart';
 import 'desktop.dart';
+import 'app_brand.dart';
+import '../theme/app_tokens.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -535,7 +537,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
                     right: 24,
                     bottom: 18 + _NavBarState.height + 10 + MediaQuery.viewPaddingOf(context).bottom,
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 320),
+                      duration: AppMotion.transition,
                       switchInCurve: Curves.easeOutCubic,
                       switchOutCurve: Curves.easeInCubic,
                       transitionBuilder: (child, a) => FadeTransition(
@@ -1401,7 +1403,7 @@ class _Sidebar extends StatelessWidget {
             ),
             const SizedBox(width: 11),
             Expanded(
-              child: Text('GymMane',
+              child: Text(AppBrand.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.f(19, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.4)),

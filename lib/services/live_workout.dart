@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../widgets/ui_kit.dart';
 import 'host.dart';
+import '../app/app_brand.dart';
 
 class LiveWorkout {
   LiveWorkout._();
@@ -59,7 +60,7 @@ class LiveWorkout {
     final restEnd = paused ? null : s.restEndsAt;
     final resting = restEnd != null && s.restRemaining != null;
 
-    final name = ex == null ? 'GymMane' : t.catalogName(ex.id, ex.name);
+    final name = ex == null ? AppBrand.name : t.catalogName(ex.id, ex.name);
     String detail;
     if (paused) {
       detail = titleCase(t.paused);

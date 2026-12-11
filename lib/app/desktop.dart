@@ -3,16 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import '../theme/app_tokens.dart';
 
 class DesktopScope extends InheritedWidget {
   const DesktopScope({super.key, required this.wide, required super.child});
 
   final bool wide;
 
-  static const minWidth = 1000.0;
-  static const sidebarWidth = 252.0;
-  static const readingWidth = 760.0;
-  static const flowWidth = 1600.0;
+  static const minWidth = AppLayout.desktopBreakpoint;
+  static const sidebarWidth = AppLayout.sidebarWidth;
+  static const readingWidth = AppLayout.readingWidth;
+  static const flowWidth = AppLayout.flowWidth;
 
   @visibleForTesting
   static bool forceWide = false;

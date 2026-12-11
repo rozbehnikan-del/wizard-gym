@@ -6,9 +6,10 @@
 
 <img src="docs/screenshots/icon.png" width="94" alt="GymMane" />
 
-# GymMane
+# AION GYM
 
-A free, offline gym log for Android.<br/>
+Based on GymMane by InlitX. This fork targets Android and Flutter Web.<br/>
+See the [AION GYM implementation status](docs/aion/IMPLEMENTATION_STATUS.md) for fork validation and release scope.
 Tap the muscles you want to train, log your sets and watch your numbers go up.
 
 <br/>

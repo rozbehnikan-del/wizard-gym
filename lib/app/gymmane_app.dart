@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/keyboard_guard.dart';
 import 'app_shell.dart';
 import 'desktop.dart';
+import 'app_brand.dart';
 
 class GymManeApp extends StatefulWidget {
   const GymManeApp({super.key});
@@ -43,7 +44,7 @@ class _GymManeAppState extends State<GymManeApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'GymMane',
+        title: AppBrand.name,
         debugShowCheckedModeBanner: false,
         scrollBehavior: kIsWeb ? const _WebScroll() : null,
         theme: AppTheme.light,

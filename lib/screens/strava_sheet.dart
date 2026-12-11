@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/ui_kit.dart';
 import '../services/file_share.dart';
+import '../app/app_brand.dart';
 
 void showStravaSheet(BuildContext context) => showAppSheet<void>(
       context: context,
@@ -221,7 +222,7 @@ Future<void> shareWorkoutFit(LoggedSession s) async {
   try {
     final d = s.date;
     final stamp = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-    await shareFile('GymMane $stamp.fit', Uint8List.fromList(workoutFit(s, pounds: fit.isLb)),
+    await shareFile('${AppBrand.name} $stamp.fit', Uint8List.fromList(workoutFit(s, pounds: fit.isLb)),
         mime: 'application/vnd.ant.fit', text: t.exportForStravaHint);
   } catch (_) {}
 }

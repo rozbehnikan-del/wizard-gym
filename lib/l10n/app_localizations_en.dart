@@ -1468,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutGymmane => 'About GymMane';
+  String get aboutGymmane => 'About AION GYM';
 
   @override
   String get yourProfile => 'YOUR PROFILE';
@@ -2234,7 +2234,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiIntro =>
-      'GymMane never talks to an AI. You take your exercise list out, you paste it into whatever assistant you already use, and you bring its answer back in. Nothing leaves the phone on its own.';
+      'AION GYM never talks to an AI. You take your exercise list out, you paste it into whatever assistant you already use, and you bring its answer back in. Nothing leaves the phone on its own.';
 
   @override
   String aiMissing(int n) {
@@ -2260,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get awardFirstStepName => 'First step';
 
   @override
-  String get awardFirstStepLine => 'Welcome to GymMane. This one is on the house.';
+  String get awardFirstStepLine => 'Welcome to AION GYM. This one is on the house.';
 
   @override
   String get awardFirstWorkoutName => 'First workout';
@@ -2860,7 +2860,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareMessage(String name) {
-    return '$name: open the file with GymMane to add it.';
+    return '$name: open the file with AION GYM to add it.';
   }
 
   @override
@@ -2899,10 +2899,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nothingToImport => 'Nothing here GymMane can import';
+  String get nothingToImport => 'Nothing here AION GYM can import';
 
   @override
-  String get aiStepCopy => 'Copy the request. It carries your exercise list and the format GymMane reads.';
+  String get aiStepCopy => 'Copy the request. It carries your exercise list and the format AION GYM reads.';
 
   @override
   String get aiStepAsk => 'Paste it into any AI and say what you want: days per week, goal, how many weeks.';
@@ -3066,7 +3066,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareIntroBody =>
-      'Send it to your partner, a friend or your family. They get a small file that opens in GymMane and adds it in one tap, with its sets and weights.';
+      'Send it to your partner, a friend or your family. They get a small file that opens in AION GYM and adds it in one tap, with its sets and weights.';
 
   @override
   String get removedFromRoutine => 'Removed from the routine';
@@ -3219,7 +3219,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It only reads your step count. It never reads anything else or writes to Health Connect.';
 
   @override
-  String get stepsInfoLocal => 'Your steps stay on your phone. GymMane never connects to the internet.';
+  String get stepsInfoLocal => 'Your steps stay on your phone. AION GYM never connects to the internet.';
 
   @override
   String get stepsInfoOff => 'Turn it off anytime in Settings or in Health Connect.';
@@ -3578,7 +3578,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appIcon => 'App icon';
 
   @override
-  String get appIconHint => 'How GymMane looks on your home screen';
+  String get appIconHint => 'How AION GYM looks on your home screen';
 
   @override
   String get appIconColors => 'Colors';
@@ -4785,7 +4785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionAboutWhat =>
-      'A simple way to log meals, water, protein and supplements right next to your workouts. GymMane is a gym app first: Nutrition is here so you can keep everything in one place, not to replace a dedicated diet app.';
+      'A simple way to log meals, water, protein and supplements right next to your workouts. AION GYM is a gym app first: Nutrition is here so you can keep everything in one place, not to replace a dedicated diet app.';
 
   @override
   String get nutritionAboutScanTitle => 'No scanning, ever';
@@ -4799,7 +4799,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionAboutLocal =>
-      'More than 500 foods with photos come inside the app. You can add your own, change their photos and edit their values. It all stays on your phone, like the rest of GymMane.';
+      'More than 500 foods with photos come inside the app. You can add your own, change their photos and edit their values. It all stays on your phone, like the rest of AION GYM.';
 
   @override
   String get nutritionAboutBetaTitle => 'Still in beta';
@@ -4865,7 +4865,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifSuppTap => 'Tick it off in GymMane once you\'ve taken it.';
+  String get notifSuppTap => 'Tick it off in AION GYM once you\'ve taken it.';
 
   @override
   String get suppNoneToday => 'Nothing to take today.';
@@ -5763,7 +5763,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ladderHint =>
-      'Order the steps from easiest to hardest. When you do 3 sets of 8 two sessions in a row (5 on slow ones), GymMane offers the next step.';
+      'Order the steps from easiest to hardest. When you do 3 sets of 8 two sessions in a row (5 on slow ones), AION GYM offers the next step.';
 
   @override
   String get ladderBuiltIn =>
@@ -6753,13 +6753,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportThanksBody =>
-      'GymMane is free and always will be, with no ads and nothing hidden.\n\nIf it helps you train, buying me a coffee makes my day ☕\nAnd if you can\'t, no worries: a star on GitHub does too ⭐';
+      'AION GYM is free and always will be, with no ads and nothing hidden.\n\nIf it helps you train, buying me a coffee makes my day ☕\nAnd if you can\'t, no worries: a star on GitHub does too ⭐';
 
   @override
   String get perfSetting => 'Performance';
 
   @override
-  String get perfSheetHint => 'How much of your phone GymMane uses. You can change each part below.';
+  String get perfSheetHint => 'How much of your phone AION GYM uses. You can change each part below.';
 
   @override
   String get perfLite => 'Saver';
@@ -7295,7 +7295,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoProgressHint =>
-      'When you start a workout, GymMane fills in the next step for each exercise. With Add reps you add one rep per set up to 12, then the weight goes up and you start again at 8. You can still tune each exercise on its page.';
+      'When you start a workout, AION GYM fills in the next step for each exercise. With Add reps you add one rep per set up to 12, then the weight goes up and you start again at 8. You can still tune each exercise on its page.';
 
   @override
   String get noteFolders => 'Folders';
@@ -7795,7 +7795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gfxCompatHint => 'For phones where letters look broken. Blur stays, a few effects get simpler';
 
   @override
-  String get gfxRestartTitle => 'Restart GymMane?';
+  String get gfxRestartTitle => 'Restart AION GYM?';
 
   @override
   String get gfxRestartBody =>
@@ -7890,7 +7890,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wearSyncNow => 'Sync now';
 
   @override
-  String get wearSyncHow => 'On your phone, turn on Settings › Wear OS watch and open GymMane on both.';
+  String get wearSyncHow => 'On your phone, turn on Settings › Wear OS watch and open AION GYM on both.';
 
   @override
   String get routinesOrder => 'Reorder routines';
@@ -8280,13 +8280,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchSubtitle => 'Your routines on your wrist, your workouts back on your phone';
 
   @override
-  String get watchPoint1 => 'Install GymMane on the watch';
+  String get watchPoint1 => 'Install AION GYM on the watch';
 
   @override
   String get watchPoint1Body => 'It\'s the same app as on the phone. Tap to see the install guide.';
 
   @override
-  String get watchPoint2 => 'Open GymMane on both';
+  String get watchPoint2 => 'Open AION GYM on both';
 
   @override
   String get watchPoint2Body =>
@@ -8314,13 +8314,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchSearching => 'Looking for the watch…';
 
   @override
-  String get watchSearchingHint => 'Open GymMane on the watch if it isn\'t open yet.';
+  String get watchSearchingHint => 'Open AION GYM on the watch if it isn\'t open yet.';
 
   @override
   String get watchBluetoothOff => 'Bluetooth is off.';
 
   @override
-  String get watchNotFound => 'Couldn\'t find the watch. Open GymMane on it and try again.';
+  String get watchNotFound => 'Couldn\'t find the watch. Open AION GYM on it and try again.';
 
   @override
   String get watchNever => 'Not synced yet.';
@@ -8395,7 +8395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qsAdded => 'Added';
 
   @override
-  String get qsManual => 'Pull down Quick Settings, tap the pencil and drag the GymMane tile into yours.';
+  String get qsManual => 'Pull down Quick Settings, tap the pencil and drag the AION GYM tile into yours.';
 
   @override
   String get qsPassUse => 'Open from Quick Settings';
@@ -9143,7 +9143,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scannerTitle => 'GymMane Scanner';
 
   @override
-  String get scannerKicker => 'Community app · not part of GymMane';
+  String get scannerKicker => 'Community app · not part of AION GYM';
 
   @override
   String get scannerBody => 'Scan a barcode and it sends you the food, ready to check.';

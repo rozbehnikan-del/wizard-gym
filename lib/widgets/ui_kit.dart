@@ -9,8 +9,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'rolling_text.dart';
 import 'svg_icon.dart';
+import '../theme/app_tokens.dart';
 
-const kSheetRadius = 28.0;
+const kSheetRadius = AppRadius.sheet;
 
 BoxDecoration sheetDecoration(GymColors gc) => BoxDecoration(
       color: gc.bgRaised,
@@ -37,7 +38,7 @@ class AppSheet extends StatelessWidget {
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [const SheetHandle(), const SizedBox(height: 16), ...children],
+      children: [const SheetHandle(), const SizedBox(height: AppSpacing.medium), ...children],
     );
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -338,7 +339,7 @@ class TinySwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final gc = context.gc;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
+      duration: AppMotion.feedback,
       width: 44,
       height: 26,
       padding: const EdgeInsets.all(3),
@@ -1052,7 +1053,7 @@ class SegToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final gc = context.gc;
     final picked = options.indexWhere((o) => o.selected);
-    const motion = Duration(milliseconds: 320);
+    const motion = AppMotion.transition;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: gc.bgRaised2, borderRadius: BorderRadius.circular(100)),

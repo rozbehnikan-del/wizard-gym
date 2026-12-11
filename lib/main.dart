@@ -24,6 +24,7 @@ import 'services/watch_phone.dart';
 import 'wear/wear_app.dart';
 import 'wear/wear_surfaces.dart';
 import 'wear/wear_sync.dart';
+import 'app/app_brand.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,5 +83,5 @@ void _sessionSideEffects() {
   if (!_onWatch) LiveWorkout.sync();
   final live = fit.isSessionActive && fit.session?.manual == false;
   ScreenAwake.keepOn(fit.keepScreenOn && live);
-  if (_onWatch) ScreenAwake.ongoing(live ? (fit.session!.name ?? 'GymMane') : null);
+  if (_onWatch) ScreenAwake.ongoing(live ? (fit.session!.name ?? AppBrand.name) : null);
 }

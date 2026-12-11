@@ -188,7 +188,7 @@ void main() {
 
   test('la lista para la IA lleva cabecera y ejercicios', () {
     final text = fit.planRequestText();
-    expect(text.contains('GymMane'), isTrue);
+    expect(text.contains('AION GYM'), isTrue);
     expect(text.contains('Barbell Bench Press'), isTrue);
     expect(text.split('\n').length, greaterThan(50));
   });

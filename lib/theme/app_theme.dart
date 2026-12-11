@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_tokens.dart';
 
 class AppTheme {
   AppTheme._();
@@ -34,8 +35,8 @@ class AppTheme {
       dividerColor: gc.border,
       timePickerTheme: TimePickerThemeData(
         backgroundColor: gc.bgRaised,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        hourMinuteShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sheet)),
+        hourMinuteShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.control)),
         hourMinuteColor: WidgetStateColor.resolveWith(
             (s) => s.contains(WidgetState.selected) ? gc.accentSoft : gc.bgRaised2),
         hourMinuteTextColor: WidgetStateColor.resolveWith(

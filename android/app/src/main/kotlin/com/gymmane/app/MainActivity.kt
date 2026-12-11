@@ -120,7 +120,7 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "ongoing" -> {
-                    if (on) WearOngoing.start(this, call.argument<String>("title") ?: "GymMane") else WearOngoing.stop(this)
+                    if (on) WearOngoing.start(this, call.argument<String>("title") ?: getString(R.string.app_name)) else WearOngoing.stop(this)
                     result.success(null)
                 }
                 else -> result.notImplemented()

@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import 'body_map.dart';
 import 'nutrition_art.dart';
 import 'ui_kit.dart';
+import '../app/app_brand.dart';
 
 const _kDisplay = 'Nunito';
 const _kBody = 'Nunito';
@@ -94,7 +95,7 @@ class HeatmapWidgetView extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('GymMane',
+                  child: Text(AppBrand.name,
                       maxLines: 1,
                       overflow: TextOverflow.clip,
                       softWrap: false,

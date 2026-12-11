@@ -10,6 +10,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/entrance.dart';
 import '../widgets/ui_kit.dart';
+import '../app/app_brand.dart';
+import '../theme/app_tokens.dart';
 
 const kAppVersion = '2.7.0';
 const _kAuthor = 'InlitX';
@@ -56,7 +58,7 @@ class AboutScreen extends StatelessWidget {
 
   List<Widget> _content(GymColors gc) => [
             _hero(gc),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.large),
             _group(gc, [
               (PhosphorIconsRegular.gift, t.freeForever, t.freeForeverWhy),
               kIsWeb
@@ -66,7 +68,7 @@ class AboutScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 18),
             _sectionLabel(gc, t.whatsInside),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.small),
             _group(gc, [
               (PhosphorIconsRegular.barbell, t.exercisesInside(kExercises.length),
                   t.exercisesInsideWhy),
@@ -77,8 +79,10 @@ class AboutScreen extends StatelessWidget {
             Text(t.aboutBlurb,
                 textAlign: TextAlign.center,
                 style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textTertiary, height: 1.6)),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.large),
             _credits(gc),
+            const SizedBox(height: 12),
+            const Text(AppBrand.attribution, textAlign: TextAlign.center),
           ];
 
   Widget _sectionLabel(GymColors gc, String label) => Text(label.toUpperCase(),
@@ -127,7 +131,7 @@ class AboutScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('GymMane',
+                Text(AppBrand.name,
                     style: AppTheme.f(33, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.5)),
                 const SizedBox(height: 10),
                 Container(
@@ -152,7 +156,7 @@ class AboutScreen extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: gc.bgRaised,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.panel),
       ),
       child: Column(
         children: [
@@ -204,7 +208,7 @@ class AboutScreen extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: gc.bgRaised,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.panel),
       ),
       child: Column(
         children: [

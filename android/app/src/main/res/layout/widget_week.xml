@@ -29,7 +29,7 @@
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:visibility="visible"
-        android:contentDescription="GymMane" />
+        android:contentDescription="@string/app_name" />
 
     <ImageView
         android:id="@+id/widget_image_night"
@@ -38,5 +38,5 @@
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:visibility="gone"
-        android:contentDescription="GymMane" />
+        android:contentDescription="@string/app_name" />
 </FrameLayout>

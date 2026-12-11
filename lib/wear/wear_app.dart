@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../theme/app_theme.dart';
 import 'wear_shell.dart';
+import '../app/app_brand.dart';
 
 class WearApp extends StatelessWidget {
   const WearApp({super.key});
@@ -14,7 +15,7 @@ class WearApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: fit,
       builder: (context, _) => MaterialApp(
-        title: 'GymMane',
+        title: AppBrand.name,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         darkTheme: AppTheme.dark,

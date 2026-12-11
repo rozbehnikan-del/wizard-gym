@@ -25,6 +25,7 @@ import '../widgets/liquid_notch.dart';
 import '../widgets/route_view.dart';
 import '../widgets/share_looks.dart';
 import '../widgets/ui_kit.dart';
+import '../app/app_brand.dart';
 
 Future<void> showStickerEditor(BuildContext context, LoggedSession session, {int prs = 0}) =>
     Navigator.of(context).push(PageRouteBuilder<void>(
@@ -325,12 +326,12 @@ class _StickerEditorState extends State<StickerEditor> with SingleTickerProvider
 
   Future<void> _share() => _video
       ? _runVideo((path) => SharePlus.instance.share(
-          ShareParams(files: [XFile(path, mimeType: 'video/mp4')], subject: 'GymMane')))
+          ShareParams(files: [XFile(path, mimeType: 'video/mp4')], subject: AppBrand.name)))
       : _run((png) async {
         final dir = await getTemporaryDirectory();
         final file = File('${dir.path}/gymmane-sticker.png');
         await file.writeAsBytes(png, flush: true);
-        await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'GymMane'));
+        await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: AppBrand.name));
       });
 
   Future<void> _save() => _video
@@ -941,7 +942,7 @@ class _Sticker extends StatelessWidget {
             colorBlendMode: BlendMode.srcIn,
           ),
           const SizedBox(width: 5),
-          Text('GymMane', style: _s(size, FontWeight.w900, spacing: 0.2).copyWith(color: brand)),
+          Text(AppBrand.name, style: _s(size, FontWeight.w900, spacing: 0.2).copyWith(color: brand)),
         ]);
       });
 

@@ -12,6 +12,7 @@ import '../widgets/liquid_notch.dart';
 import '../widgets/ui_kit.dart';
 import 'plan_import_sheet.dart';
 import '../services/file_share.dart';
+import '../app/app_brand.dart';
 
 class AiPlanScreen extends StatefulWidget {
   const AiPlanScreen({super.key});
@@ -225,7 +226,7 @@ class _AiPlanScreenState extends State<AiPlanScreen> {
   Future<void> _export() async {
     try {
       await shareFile('gymmane-exercises.txt', utf8Bytes(fit.planRequestText()),
-          mime: 'text/plain', subject: 'GymMane exercises');
+          mime: 'text/plain', subject: '${AppBrand.name} exercises');
     } catch (_) {}
   }
 

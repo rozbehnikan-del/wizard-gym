@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/nutrition.dart';
 import 'food_library.dart';
+import '../app/app_brand.dart';
 
 const kMealAiTag = 'gymmane-meal';
 const kMealAiVersion = 1;
@@ -1085,7 +1086,7 @@ String buildMealAiPrompt(MealAiBrief b) {
       ? 'a full day of eating, spread over these meals: $mealList'
       : 'ONE meal only: ${b.mealLabel} (id "${b.mealId}")';
   final lines = <String>[
-    'You are the nutrition assistant of GymMane, an offline fitness app. A program, not a person, will read your reply, so the format below is strict.',
+    'You are the nutrition assistant of ${AppBrand.name}, an offline fitness app. A program, not a person, will read your reply, so the format below is strict.',
     '',
     'REQUEST',
     '- I want $what.',
@@ -1198,7 +1199,7 @@ AiFoodPick? parseFoodAi(String raw) {
 
 String buildFoodAiPrompt(String language) {
   final lines = <String>[
-    'You are the nutrition assistant of GymMane, an offline fitness app. A program, not a person, will read your reply, so the format below is strict.',
+    'You are the nutrition assistant of ${AppBrand.name}, an offline fitness app. A program, not a person, will read your reply, so the format below is strict.',
     '',
     'REQUEST',
     '- Together with this message I give you a nutrition label, a photo or screenshot of a product, a link to it, or just the name of a food. Turn it into ONE food for my food list.',

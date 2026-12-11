@@ -13,6 +13,7 @@ import 'body_map.dart';
 import 'charts.dart';
 import 'profile_avatar.dart';
 import 'local_image.dart';
+import '../app/app_brand.dart';
 
 const Size kShareCardSize = Size(340, 425);
 
@@ -45,7 +46,7 @@ class ShareCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('GymMane', style: AppTheme.f(14, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.2)),
+              Text(AppBrand.name, style: AppTheme.f(14, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.2)),
               const Spacer(),
               Text(t.shortDateYear(DateTime.now()),
                   style: AppTheme.f(11, weight: FontWeight.w600, color: gc.textTertiary)),
