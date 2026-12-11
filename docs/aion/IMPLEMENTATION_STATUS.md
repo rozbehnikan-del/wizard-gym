@@ -33,6 +33,12 @@ See [feature coverage](FEATURE_PARITY.md), [platform compatibility](PLATFORM_COM
 - Existing volume, bodyweight, consistency heatmap, totals, muscle map/radar, records, measures, history, calendar, and exercise-history routes remain wired to their current calculations and interactions.
 - Focused analytics coverage: history, records, timeline body, and timeline tests. The timeline replacement test is intermittent in the full grouped run but passes in isolation; `MediaStore` and the test are unchanged from the pre-analytics baseline, so no unrelated fix was applied.
 
+## Phase 5.4 exercise library and routines
+
+- Exercise rows now use the AION panel radius and a larger vertical interaction target while preserving the catalog, favorite actions, illustrations, filtering, and detail navigation.
+- Routine screens continue using the shared AION card/token primitives across weekly plans, grouped routines, editors, ordering, templates, imports, and archive actions.
+- Focused exercise/routine coverage passed: 82 tests.
+
 - Flutter 3.50.2 and Dart 3.14.2 were used for both the original snapshot and the rebrand. The pre-change snapshot passed 1,333 tests and the final visual pass passed 1,334 after adding a compact viewport regression. Both runs skipped 3 tests.
 - Flutter analysis produced the same 165 informational diagnostics in both snapshots. Dart formatting passed for the new Dart files and the updated theme test.
 - The Web release build and its Wasm dry run succeeded. The built manifest, four listed icon sizes, Apple touch icon, favicon, relative scope and standalone display were checked. Existing untranslated messages still fall back through Flutter localization.

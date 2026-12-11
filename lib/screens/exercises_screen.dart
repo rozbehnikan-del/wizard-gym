@@ -14,6 +14,7 @@ import '../services/media_store.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/body_map.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/exercise_media.dart';
@@ -476,8 +477,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
       decoration: BoxDecoration(
         color: gc.bgRaised,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(first ? 24 : 0),
-          bottom: Radius.circular(last ? 24 : 0),
+          top: Radius.circular(first ? AppRadius.panel : 0),
+          bottom: Radius.circular(last ? AppRadius.panel : 0),
         ),
       ),
       child: Column(
@@ -486,7 +487,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
             onTap: () => fit.openExercise(ex.id),
             scale: 0.985,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 9, 6, 9),
+              padding: const EdgeInsets.fromLTRB(12, 12, 6, 12),
               child: Row(
                 children: [
                   SizedBox(
