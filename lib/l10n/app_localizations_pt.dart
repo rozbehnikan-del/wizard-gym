@@ -7875,6 +7875,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get webSyncedPhone => 'As mudanças do seu celular chegaram';
 
   @override
+  String get webSyncConflictTitle => 'Conflito de sincronização';
+
+  @override
+  String get webSyncConflictBody =>
+      'Este navegador e o servidor contêm dados de treino diferentes. As duas cópias estão salvas neste dispositivo. Escolha qual manter ou exporte ambas primeiro.';
+
+  @override
+  String get webSyncKeepLocal => 'Manter a cópia deste dispositivo';
+
+  @override
+  String get webSyncUseServer => 'Usar a cópia do servidor';
+
+  @override
+  String get webSyncExportBoth => 'Exportar as duas cópias';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Não foi possível salvar os dados de sincronização. Os dados salvos foram mantidos sempre que possível; não limpe os dados deste navegador.';
+
+  @override
   String get webWelcomeBlurb => 'Tudo fica no seu próprio servidor. Sem conta, sem nuvem, nada para pagar.';
 
   @override

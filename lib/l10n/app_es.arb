@@ -2360,6 +2360,12 @@
 
   "webSynced": "Actualizado con cambios de otro dispositivo",
   "webSyncedPhone": "Ya tienes los cambios de tu móvil",
+  "webSyncConflictTitle": "Conflicto de sincronización",
+  "webSyncConflictBody": "Este navegador y el servidor tienen datos de entrenamiento distintos. Ambas copias están guardadas en este dispositivo. Elige cuál conservar o exporta las dos primero.",
+  "webSyncKeepLocal": "Conservar este dispositivo",
+  "webSyncUseServer": "Usar el servidor",
+  "webSyncExportBoth": "Exportar ambas copias",
+  "webSyncStorageFailure": "No se pudieron guardar los datos de sincronización. Se conservaron los datos guardados siempre que fue posible; no borres los datos de este navegador.",
 
   "webWelcomeBlurb": "Todo se queda en tu propio servidor. Sin cuenta, sin nube, sin pagar nada.",
   "webOwnServer": "Tu servidor, tus reglas",

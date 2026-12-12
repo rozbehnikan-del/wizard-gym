@@ -7864,6 +7864,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get webSyncedPhone => 'De wijzigingen van je telefoon zijn binnen';
 
   @override
+  String get webSyncConflictTitle => 'Synchronisatieconflict';
+
+  @override
+  String get webSyncConflictBody =>
+      'Deze browser en de server bevatten verschillende trainingsgegevens. Beide kopieën zijn op dit apparaat opgeslagen. Kies welke je wilt behouden of exporteer eerst beide.';
+
+  @override
+  String get webSyncKeepLocal => 'Deze apparaatkopie behouden';
+
+  @override
+  String get webSyncUseServer => 'Serverkopie gebruiken';
+
+  @override
+  String get webSyncExportBoth => 'Beide kopieën exporteren';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Synchronisatiegegevens konden niet worden opgeslagen. Opgeslagen gegevens zijn waar mogelijk behouden; wis de gegevens van deze browser niet.';
+
+  @override
   String get webWelcomeBlurb =>
       'Alles blijft op je eigen server. Geen account, geen cloud, niets te betalen.';
 

@@ -7739,6 +7739,26 @@ class AppLocalizationsFa extends AppLocalizations {
   String get webSyncedPhone => 'تغییرات گوشی‌ات رسید';
 
   @override
+  String get webSyncConflictTitle => 'تعارض همگام‌سازی';
+
+  @override
+  String get webSyncConflictBody =>
+      'داده‌های تمرین این مرورگر و سرور متفاوت‌اند. هر دو نسخه در این دستگاه ذخیره شده‌اند. یکی را برای نگه‌داشتن انتخاب کن یا ابتدا هر دو را صادر کن.';
+
+  @override
+  String get webSyncKeepLocal => 'نگه‌داشتن نسخه این دستگاه';
+
+  @override
+  String get webSyncUseServer => 'استفاده از نسخه سرور';
+
+  @override
+  String get webSyncExportBoth => 'صادرکردن هر دو نسخه';
+
+  @override
+  String get webSyncStorageFailure =>
+      'ذخیره داده‌های همگام‌سازی ناموفق بود. داده‌های ذخیره‌شده تا حد امکان حفظ شدند؛ داده‌های این مرورگر را پاک نکن.';
+
+  @override
   String get webWelcomeBlurb => 'همه‌چیز روی سرور خودت می‌ماند. بدون حساب، بدون ابر، بدون پرداخت.';
 
   @override

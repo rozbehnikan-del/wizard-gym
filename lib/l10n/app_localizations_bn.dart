@@ -7831,6 +7831,26 @@ class AppLocalizationsBn extends AppLocalizations {
   String get webSyncedPhone => 'তোমার ফোনের পরিবর্তন এসে গেছে';
 
   @override
+  String get webSyncConflictTitle => 'সিঙ্কে দ্বন্দ্ব';
+
+  @override
+  String get webSyncConflictBody =>
+      'এই ব্রাউজার ও সার্ভারে ভিন্ন ওয়ার্কআউট ডেটা আছে। দুই কপিই এই ডিভাইসে সংরক্ষিত। কোনটি রাখবে বেছে নাও, অথবা আগে দুটিই রপ্তানি করো।';
+
+  @override
+  String get webSyncKeepLocal => 'এই ডিভাইসের কপি রাখুন';
+
+  @override
+  String get webSyncUseServer => 'সার্ভারের কপি ব্যবহার করুন';
+
+  @override
+  String get webSyncExportBoth => 'দুই কপিই রপ্তানি করুন';
+
+  @override
+  String get webSyncStorageFailure =>
+      'সিঙ্ক ডেটা সংরক্ষণ করা যায়নি। যতটা সম্ভব সংরক্ষিত ডেটা রাখা হয়েছে; এই ব্রাউজারের ডেটা মুছবেন না।';
+
+  @override
   String get webWelcomeBlurb =>
       'সবকিছু তোমার নিজের সার্ভারেই থাকে। কোনো অ্যাকাউন্ট নেই, ক্লাউড নেই, কিছু দিতে হয় না।';
 

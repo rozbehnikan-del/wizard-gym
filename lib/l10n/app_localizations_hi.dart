@@ -7804,6 +7804,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get webSyncedPhone => 'तुम्हारे फ़ोन के बदलाव आ गए';
 
   @override
+  String get webSyncConflictTitle => 'सिंक में टकराव';
+
+  @override
+  String get webSyncConflictBody =>
+      'इस ब्राउज़र और सर्वर पर अलग-अलग वर्कआउट डेटा है। दोनों प्रतियाँ इस डिवाइस पर सहेजी गई हैं। चुनें कि कौन-सी रखनी है, या पहले दोनों निर्यात करें।';
+
+  @override
+  String get webSyncKeepLocal => 'इस डिवाइस की प्रति रखें';
+
+  @override
+  String get webSyncUseServer => 'सर्वर की प्रति उपयोग करें';
+
+  @override
+  String get webSyncExportBoth => 'दोनों प्रतियाँ निर्यात करें';
+
+  @override
+  String get webSyncStorageFailure =>
+      'सिंक डेटा सहेजा नहीं जा सका। सहेजे गए डेटा को जहाँ संभव था सुरक्षित रखा गया है; इस ब्राउज़र का डेटा न मिटाएँ।';
+
+  @override
   String get webWelcomeBlurb => 'सब कुछ तुम्हारे अपने सर्वर पर रहता है। न अकाउंट, न क्लाउड, न कोई पैसा।';
 
   @override

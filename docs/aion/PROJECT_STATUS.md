@@ -2,51 +2,55 @@
 
 Updated: 2026-12-12
 Branch: `aion-gym/phase-4`
-Repository checkpoint before this work: `8286e70`
+Starting checkpoint for current work: `24865ad`
 
-## Current milestone: Phase 7.4.2A.1
+## Current milestone: Phase 7.4.3A — Web conflict retention and local-first state
 
-Status: **implemented, locally validated, and committed on the current branch.**
+Status: **implemented locally and full-suite tested; browser/PWA integration validation pending.**
 
-The backend native-auth contract is now hardened and covered by tests:
+The Web synchronization path now saves each full state snapshot locally before sending it. A one-entry outbox retains the pending snapshot's base revision across reloads. On HTTP `409`, the client keeps the local snapshot and remote snapshot/revision, does not apply the remote state, and offers explicit actions:
 
-- Refresh rotation keeps a stable session ID while retaining prior token hashes for replay detection; replay revokes the entire family.
-- Session listing collapses token generations to one device session. Logout accepts either a valid Bearer session or a refresh token and revokes that family.
-- Session files are validated as an all-or-nothing snapshot. Malformed, duplicate, or cross-space records fail startup explicitly rather than partially restoring.
-- Failed filesystem persistence rolls back the in-memory session mutation.
-- Device display names are bounded to 100 characters.
-- Hosted HTTPS detection trusts `X-Forwarded-Proto` only when the immediate peer is explicitly configured. A test confirmed an untrusted forwarded HTTPS header is rejected and a configured proxy is accepted.
-- Existing cookie/Basic/Web behavior and ZIP/Syncthing paths were not intentionally changed.
+- Keep this device's snapshot and retry against the latest server revision.
+- Use the latest server snapshot.
+- Export both snapshots as JSON before deciding.
 
-### Verified checks
+The conflict metadata references the local snapshot in the existing person-scoped state key rather than duplicating it. Startup restores pending/conflict state before network writes. A response-lost retry reconciles exact state equality before clearing the queue. Corrupt outbox metadata fails closed without sending and leaves the saved local state untouched. Persistence errors are reported and block a new remote write.
 
-Using Dart 3.14.2 / Flutter 3.50.2 and `PUB_CACHE=G:\dev-cache\pub`:
+The queue is intentionally a single coalescing complete-state snapshot. No native state upload was enabled. Browser storage quota/reload behavior, Android lifecycle, server-side idempotency, multi-process backend write coordination, and large-state recovery remain release gates.
 
-- `dart test` in `server/`: **27 tests passed**, including native token lifecycle, restart, concurrency, replay, malformed persistence, persistence rollback, Bearer routes, device logout, person-space isolation, no-store responses, and trusted-proxy HTTPS checks.
-- `dart analyze` in `server/`: **no issues found**.
-- `dart test` in `packages/sync/`: **4 tests passed**.
-- `dart test` in `mcp/`: **6 tests passed**.
+### Verified checks for this milestone
 
-The root Flutter test suite, Android runtime, interactive browser/PWA, and deployment were not run as part of this backend milestone.
+- `flutter test test\server_link_test.dart`: **7 tests passed** (409 retention, restart restore, pending retry, keep-local/use-server resolution, corrupt metadata safety, persistence-failure blocking, and app-refused remote-update retention).
+- `flutter analyze lib\services\server\server_link.dart lib\services\local_store.dart test\server_link_test.dart`: **no issues found**.
+- Focused analysis including `lib\app\app_shell.dart`: only the existing `material.dart` deprecation info remained; no errors or new warnings.
+- Full `flutter test`: **1,344 passed, 3 skipped**.
+- `flutter analyze --no-fatal-infos`: completed successfully. The default full analysis reports 166 info-level deprecation notices and no errors or warnings.
+- `flutter gen-l10n`: completed. The six conflict messages are translated in all shipped ARBs; existing untranslated-message and ICU plural warnings remain elsewhere.
+- The server suite was rerun: **27 tests passed**; `dart analyze` in `server/`: **no issues found**.
+- Production Web assets were built successfully; the isolated local server passed `/api/health`. Interactive browser/PWA quota/reload/dialog integration could not be completed because browser tool calls were interrupted, so this remains pending rather than claimed.
+
+## Completed authentication milestone: Phase 7.4.2A.1
+
+Backend native-auth remediation remains committed at `24865ad`. Current-work validation additionally exercised a synthetic server lifecycle:
+
+- Native login returned no-store token responses; Bearer `/api/info` access succeeded.
+- A revisioned synthetic state write succeeded.
+- Refresh retained a stable session ID; refresh state and tokens survived server restart.
+- Replaying a consumed refresh token returned 401 and revoked the token family.
+- Refresh-token logout returned 204 and revoked its associated access token.
+- The focused filesystem persistence-failure rollback test passed.
+
+Previously completed package checks at the checkpoint: `dart test` in `server/` (27 tests), server `dart analyze` (no issues), `packages/sync/` tests (4), and `mcp/` tests (6). No Android device, browser, PWA, or hosted deployment validation is claimed.
 
 ## Starting checkpoint and repository context
 
-The latest committed change at task start was `8286e70` (Phase 7.4.2A). The previously documented backend integration validation was based on `316ab60`; it predates the native token implementation. This task did not treat the newer auth commit as verified until the checks above passed.
+The current work resumed from commit `24865ad`. Pre-existing unrelated worktree changes in `analysis_options.yaml`, `lib/l10n/app_localizations.dart`, `pubspec.lock`, and untracked `.dart_local/` have been preserved and are excluded from this milestone. Localization generation also modified generated locale Dart files to add the new conflict-message getters; only those directly required localization outputs belong to this milestone.
 
-The worktree initially contained unrelated local changes in `analysis_options.yaml`, `lib/l10n/app_localizations.dart`, `pubspec.lock`, and untracked `.dart_local/`. They were preserved and excluded from this milestone. Build outputs, `.dart_tool`, and cache files are not project deliverables.
+## Next actions and remaining release blockers
 
-## Next actions
+1. Validate real Web/PWA storage, reload, offline, quota failure and explicit conflict choices with browser integration.
+2. Implement native Android authentication/read-only connectivity separately; no native uploads.
+3. Before any native writes, define durable native outbox and server idempotency behavior, then test unknown write outcomes, process restart, multi-device conflicts, and recovery.
+4. Continue with the dependency gates in [master roadmap](MASTER_ROADMAP.md).
 
-1. Implement native Android authentication and read-only connectivity; do not add uploads.
-2. Address the documented Web conflict/data-loss path before any native state-write capability.
-3. Continue by the dependency sequence and gates in [master roadmap](MASTER_ROADMAP.md).
-
-## Not yet validated
-
-- Native Android secure-storage lifecycle and device login/logout.
-- Web browser interaction and PWA install/reload behavior.
-- Durable outbox/conflict recovery across process death and multiple writers.
-- Media synchronization, account recovery, PostgreSQL, and Coolify operations.
-- AI Coach or remote MCP behavior, privacy/consent, and platform release readiness.
-
-The prior visual implementation status is retained in [implementation status](IMPLEMENTATION_STATUS.md).
+Other unvalidated areas: media synchronization, account recovery, PostgreSQL, Coolify operations, AI Coach/MCP privacy and consent, and platform release readiness. The prior visual implementation status is retained in [implementation status](IMPLEMENTATION_STATUS.md).

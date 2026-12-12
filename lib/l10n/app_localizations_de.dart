@@ -7884,6 +7884,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get webSyncedPhone => 'Die Änderungen deines Handys sind da';
 
   @override
+  String get webSyncConflictTitle => 'Synchronisierungskonflikt';
+
+  @override
+  String get webSyncConflictBody =>
+      'Dieser Browser und der Server enthalten unterschiedliche Trainingsdaten. Beide Kopien sind auf diesem Gerät gespeichert. Wähle eine Kopie oder exportiere zuerst beide.';
+
+  @override
+  String get webSyncKeepLocal => 'Diese Gerätekopie behalten';
+
+  @override
+  String get webSyncUseServer => 'Serverkopie verwenden';
+
+  @override
+  String get webSyncExportBoth => 'Beide Kopien exportieren';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Sync-Daten konnten nicht gespeichert werden. Gespeicherte Daten wurden soweit möglich erhalten. Lösche die Browserdaten nicht.';
+
+  @override
   String get webWelcomeBlurb =>
       'Alles bleibt auf deinem eigenen Server. Kein Konto, keine Cloud, nichts zu bezahlen.';
 

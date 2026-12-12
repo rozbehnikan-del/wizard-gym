@@ -8032,6 +8032,26 @@ class AppLocalizationsPl extends AppLocalizations {
   String get webSyncedPhone => 'Zmiany z telefonu już są';
 
   @override
+  String get webSyncConflictTitle => 'Konflikt synchronizacji';
+
+  @override
+  String get webSyncConflictBody =>
+      'Ta przeglądarka i serwer zawierają różne dane treningowe. Obie kopie są zapisane na tym urządzeniu. Wybierz, którą zachować, albo najpierw wyeksportuj obie.';
+
+  @override
+  String get webSyncKeepLocal => 'Zachowaj kopię z tego urządzenia';
+
+  @override
+  String get webSyncUseServer => 'Użyj kopii z serwera';
+
+  @override
+  String get webSyncExportBoth => 'Wyeksportuj obie kopie';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Nie udało się zapisać danych synchronizacji. Zapisane dane zachowano w miarę możliwości; nie czyść danych tej przeglądarki.';
+
+  @override
   String get webWelcomeBlurb =>
       'Wszystko zostaje na twoim własnym serwerze. Bez konta, bez chmury, nic do zapłacenia.';
 

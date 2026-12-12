@@ -7519,6 +7519,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSyncedPhone => '手机上的更改已同步';
 
   @override
+  String get webSyncConflictTitle => '同步冲突';
+
+  @override
+  String get webSyncConflictBody => '此浏览器和服务器中的训练数据不同。两个副本都已保存在此设备上。请选择要保留的副本，或先导出两份。';
+
+  @override
+  String get webSyncKeepLocal => '保留此设备上的副本';
+
+  @override
+  String get webSyncUseServer => '使用服务器副本';
+
+  @override
+  String get webSyncExportBoth => '导出两个副本';
+
+  @override
+  String get webSyncStorageFailure => '无法保存同步数据。已尽可能保留已保存的数据；请勿清除此浏览器的数据。';
+
+  @override
   String get webWelcomeBlurb => '所有内容都留在你自己的服务器上。没有账号，没有云，不用付费。';
 
   @override
@@ -16586,6 +16604,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get webSyncedPhone => '手機上的變更已同步';
+
+  @override
+  String get webSyncConflictTitle => '同步衝突';
+
+  @override
+  String get webSyncConflictBody => '此瀏覽器與伺服器中的訓練資料不同。兩份副本都已儲存在此裝置上。請選擇要保留的副本，或先匯出兩份。';
+
+  @override
+  String get webSyncKeepLocal => '保留此裝置上的副本';
+
+  @override
+  String get webSyncUseServer => '使用伺服器副本';
+
+  @override
+  String get webSyncExportBoth => '匯出兩份副本';
+
+  @override
+  String get webSyncStorageFailure => '無法儲存同步資料。已盡可能保留已儲存的資料；請勿清除此瀏覽器的資料。';
 
   @override
   String get webWelcomeBlurb => '所有內容都留在你自己的伺服器上。沒有帳號，沒有雲端，不用付費。';

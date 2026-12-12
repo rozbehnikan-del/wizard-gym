@@ -1,8 +1,14 @@
 # AION GYM Unified Cross-Platform Synchronization Architecture
 
-Status: proposal for approval; no source changes in Phase 7.2
+Status: incremental implementation in Phase 7.4.3A; native writes remain gated
 Baseline: `f10044b`, branch `aion-gym/phase-4`
 Scope: Android, Flutter Web/PWA and the existing self-hosted Dart backend.
+
+## Current implementation status (2026-12-12)
+
+The Web synchronization path now persists each full local state snapshot before a remote write, with a durable one-entry outbox containing its base revision. A `409` retains the local state and a separate conflict record with the remote snapshot and revision; the record references the local snapshot in the existing state key instead of duplicating it. Reconnect restores pending/conflict metadata before attempting remote work. The UI offers explicit keep-local/retry, use-server, and export-both choices. An unknown write outcome is reconciled by comparing the retained snapshot to the server snapshot before clearing the outbox.
+
+This is the existing Web/SharedPreferences storage boundary, not a general durable queue for native platforms. A storage/quota failure is surfaced and the client does not proceed with the remote write when local persistence fails. The previous local value and outbox are retained where the platform allows. Browser storage quotas and platform process-kill behavior still require browser/PWA integration validation; do not enable native writes or claim production-grade multi-device safety from unit tests alone. The server protocol and state JSON shape are unchanged.
 
 ## Decision summary
 
@@ -234,6 +240,6 @@ Only if scale requires it, place PostgreSQL/object storage behind the same HTTP/
 - PWA LAN installation requires HTTPS and correct reverse-proxy handling of route prefixes.
 - Existing ZIP deletion semantics and merge rules must remain available for manual import/export compatibility.
 
-## Approval gate
+## Remaining approval and release gates
 
-No source changes are proposed in Phase 7.2. Approval is requested for Milestones 0–2 first, with native write synchronization gated on the security requirements and conflict/recovery tests above. PostgreSQL, Redis, NestJS, object storage, AION Identity and n8n are deliberately deferred until concrete scale or hosted-identity requirements exist.
+The existing architecture is being implemented incrementally without changing the state schema, transport routes, or major storage boundary. Native write synchronization remains gated on durable native storage, explicit idempotency/unknown-outcome handling, process-restart tests, and Android validation. PostgreSQL, Redis, NestJS, object storage, AION Identity and n8n remain deferred until concrete scale or hosted-identity requirements exist.

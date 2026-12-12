@@ -7685,6 +7685,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get webSyncedPhone => 'Perubahan dari ponselmu sudah masuk';
 
   @override
+  String get webSyncConflictTitle => 'Konflik sinkronisasi';
+
+  @override
+  String get webSyncConflictBody =>
+      'Browser ini dan server memiliki data latihan yang berbeda. Kedua salinan tersimpan di perangkat ini. Pilih salinan yang ingin dipertahankan atau ekspor keduanya terlebih dahulu.';
+
+  @override
+  String get webSyncKeepLocal => 'Pertahankan salinan perangkat ini';
+
+  @override
+  String get webSyncUseServer => 'Gunakan salinan server';
+
+  @override
+  String get webSyncExportBoth => 'Ekspor kedua salinan';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Data sinkronisasi gagal disimpan. Data yang tersimpan dipertahankan sebisa mungkin; jangan hapus data browser ini.';
+
+  @override
   String get webWelcomeBlurb => 'Semuanya tetap di servermu sendiri. Tanpa akun, tanpa cloud, tanpa bayar.';
 
   @override

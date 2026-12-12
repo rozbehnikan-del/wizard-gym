@@ -40,9 +40,13 @@ No backend changes were required. The transport preserves:
 
 Hosted HTTPS, trusted-proxy, CSRF, and revision enforcement remain backend responsibilities. The transport does not bypass them.
 
-## Conflict limitation
+## Conflict retention (Phase 7.4.3A)
 
-The existing `ServerLink` behavior on `409` pulls the remote state and invokes `onRemote(conflict: true)`. It clears the pending write rather than merging it. This preserves existing behavior and avoids silent stale-state overwrite, but it can discard an unsynchronized local snapshot at the application layer. That is a confirmed blocker for multi-device synchronization and must be addressed by the approved conflict-resolution milestone, not this transport milestone.
+The Web client writes the local snapshot to its person-scoped SharedPreferences key before network access and records a one-entry pending outbox with the base revision. On `409`, it retains that snapshot and stores the server snapshot/revision separately. The conflict record references the local snapshot instead of duplicating it. Startup restores the outbox/conflict before pulling or uploading; malformed metadata fails closed and leaves the saved local snapshot intact.
+
+The conflict callback no longer applies remote state. The user can keep the local copy and retry against the latest server revision, explicitly adopt the latest server copy, or download both JSON snapshots. If an earlier request committed but its response was lost, retry reconciliation compares the exact retained snapshot to server state before clearing pending metadata.
+
+This addresses the confirmed Web `409` drop/overwrite defect, but does not enable native writes. The queue is a single coalescing complete-state snapshot, has no server-issued idempotency key, and depends on browser storage quota. A failed local persistence operation surfaces an error and prevents a new write from being sent; browser/PWA reload and quota behavior still need integration validation.
 
 ## Tests
 

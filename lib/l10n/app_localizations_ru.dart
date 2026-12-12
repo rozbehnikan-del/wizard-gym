@@ -8139,6 +8139,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get webSyncedPhone => 'Изменения с телефона уже здесь';
 
   @override
+  String get webSyncConflictTitle => 'Конфликт синхронизации';
+
+  @override
+  String get webSyncConflictBody =>
+      'В этом браузере и на сервере разные данные тренировок. Обе копии сохранены на этом устройстве. Выбери, какую оставить, или сначала экспортируй обе.';
+
+  @override
+  String get webSyncKeepLocal => 'Оставить копию с этого устройства';
+
+  @override
+  String get webSyncUseServer => 'Использовать копию с сервера';
+
+  @override
+  String get webSyncExportBoth => 'Экспортировать обе копии';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Не удалось сохранить данные синхронизации. Сохранённые данные оставлены где возможно; не очищай данные этого браузера.';
+
+  @override
   String get webWelcomeBlurb =>
       'Всё остаётся на твоём собственном сервере. Без аккаунта, без облака, без оплаты.';
 

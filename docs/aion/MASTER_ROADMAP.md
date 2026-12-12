@@ -2,7 +2,7 @@
 
 Updated: 2026-12-12
 Current branch: `aion-gym/phase-4`
-Starting checkpoint: `8286e70` — Phase 7.4.2A native backend token authentication
+Starting checkpoint: `24865ad` — Phase 7.4.2A.1 authentication remediation and validation
 
 This roadmap is the authoritative milestone sequence. See [project status](PROJECT_STATUS.md) for the latest verified checkpoint, local environment, test evidence, and active blockers. Work remains local unless a remote push or public deployment is explicitly approved.
 
@@ -19,9 +19,9 @@ This roadmap is the authoritative milestone sequence. See [project status](PROJE
 
 | Sequence | Milestone | Status | Exit criteria |
 | --- | --- | --- | --- |
-| 1 | Phase 7.4.2A.1 — authentication remediation and validation | **Complete locally** | Stable session IDs; strict session restoration; serialized refresh/replay revocation; safe logout; trusted-proxy HTTPS enforcement; backend route/store tests and analysis pass. |
+| 1 | Phase 7.4.2A.1 — authentication remediation and validation | **Complete locally** | Stable session IDs; strict session restoration; serialized refresh/replay revocation; safe logout; trusted-proxy HTTPS enforcement; backend route/store tests, analysis, synthetic runtime lifecycle and persistence-failure checks pass. |
 | 2 | Phase 7.4.2B — native Android authentication | **Pending** | Native HTTPS transport; Keystore-backed refresh credential; access-token memory lifecycle; single-flight refresh; explicit sign-out/account switch; read-only connectivity verified on Android. No uploads. |
-| 3 | Phase 7.4.3A — conflict retention and offline state synchronization | **Release blocker / pending** | Reproduce and fix Web `409` overwrite; preserve both snapshots durably; explicit keep-local/use-remote/export decision; pending queue survives restart/offline/retry and is never silently replaced. |
+| 3 | Phase 7.4.3A — conflict retention and offline state synchronization | **Web implementation complete locally; browser validation pending** | Fix Web `409` overwrite; persist local state before network writes; preserve both snapshots in person-scoped storage; explicit keep-local/use-remote/export decision; pending state survives restart/retry; test storage failure. Validate browser/PWA quotas and recovery before release. |
 | 4 | Phase 7.4.3B — native synchronization | **Pending; gated on 2 and 3** | Local-first durable outbox, revision/idempotency protocol, bounded retry, connectivity/app-resume handling, multi-device and unknown-write-outcome tests. ZIP/Syncthing remains supported. |
 | 5 | Phase 7.4.4 — media synchronization | **Pending** | Durable media queue; ownership and size validation; content hashes; retry/resume strategy; state references published only after verified media; deletion policy and recovery tests. |
 | 6 | Phase 7.4.5 — device recovery and account lifecycle | **Pending** | Session/device list and revoke flows; backup/restore drills; account switching with namespace isolation; explicit local-data retention and migration; lost-device recovery exercises. |
@@ -46,11 +46,18 @@ This roadmap is the authoritative milestone sequence. See [project status](PROJE
 
 ## Current release blockers
 
-- `ServerLink` currently clears pending state on `409`; `_remoteChanged` applies the remote snapshot without using its `conflict` argument. This can overwrite the local snapshot. Do not enable native writes or claim conflict-safe sync until fixed and restart-tested.
+- Web 409 handling now retains the local and remote snapshots and presents explicit resolution choices; focused restart/recovery tests pass. Browser/PWA quota and reload integration tests remain outstanding, and native writes remain gated.
 - Native Flutter authentication/storage/transport is not implemented. Backend token tests are not Android device validation.
 - The filesystem session/state stores are process-local/single-server. Multi-replica Coolify or PostgreSQL deployment is not validated.
 - No public deployment, hosted AI service, or paid service is authorized by this roadmap.
 
 ## Per-milestone record
+
+## 2026-12-12 update
+
+- Resumed from `24865ad`; the synthetic authentication lifecycle and focused persistence rollback validation were completed against that checkpoint.
+- Implemented the Web pending snapshot/outbox and conflict recovery path. See [sync transport](SYNC_TRANSPORT.md) and [sync architecture](SYNC_ARCHITECTURE.md) for exact behavior and remaining constraints.
+- Full Flutter tests passed (1,344 passed, 3 skipped); the server suite passed (27 tests). Full Flutter analysis passes with informational deprecation notices excluded; the default run reports existing info-level deprecations and no errors or warnings.
+- Do not enable native state uploads until browser storage behavior is validated and the native outbox/idempotency/restart gates are satisfied.
 
 Each milestone updates [project status](PROJECT_STATUS.md), the directly related architecture/security documentation, tests, and a local commit. Add new dated entries here as work is completed; retain prior evidence and mark unverified work as pending.

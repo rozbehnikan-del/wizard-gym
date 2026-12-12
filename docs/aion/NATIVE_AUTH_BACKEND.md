@@ -43,6 +43,8 @@ With Dart 3.14.2 and `PUB_CACHE=G:\dev-cache\pub`:
 
 Coverage includes token issue/rotation, stable IDs, concurrent refresh/replay, family revocation, restart, malformed all-or-nothing restore, failed-persistence rollback, HTTP Bearer access, refresh logout, device-name limits, person-space isolation, and trusted/untrusted proxy behavior. No Android device, browser, PWA, or hosted deployment validation is claimed.
 
+After resuming from commit `24865ad`, an additional synthetic runtime lifecycle passed: native login returned no-store token responses; Bearer `/api/info` succeeded; a revisioned synthetic state write succeeded; refresh preserved the session ID; refresh/state restoration worked after server restart; refresh-token replay returned 401 and revoked the family; refresh-token logout returned 204 and revoked its access token. The focused filesystem persistence-failure rollback test was rerun and passed. This is local synthetic HTTP/runtime evidence, not Android device validation.
+
 ## Limitations and next milestone
 
 - Native Android secure storage, UI, account switching, and read-only connectivity are Phase 7.4.2B.

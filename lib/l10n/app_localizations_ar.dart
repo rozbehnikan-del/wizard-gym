@@ -7929,6 +7929,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get webSyncedPhone => 'وصلت تغييرات هاتفك';
 
   @override
+  String get webSyncConflictTitle => 'تعارض في المزامنة';
+
+  @override
+  String get webSyncConflictBody =>
+      'توجد بيانات تمرين مختلفة في هذا المتصفح وعلى الخادم. تم حفظ النسختين على هذا الجهاز. اختر النسخة التي تريد الاحتفاظ بها أو صدّر النسختين أولاً.';
+
+  @override
+  String get webSyncKeepLocal => 'الاحتفاظ بنسخة هذا الجهاز';
+
+  @override
+  String get webSyncUseServer => 'استخدام نسخة الخادم';
+
+  @override
+  String get webSyncExportBoth => 'تصدير النسختين';
+
+  @override
+  String get webSyncStorageFailure =>
+      'تعذر حفظ بيانات المزامنة. احتُفظ بالبيانات المحفوظة قدر الإمكان؛ لا تمسح بيانات هذا المتصفح.';
+
+  @override
   String get webWelcomeBlurb => 'كل شيء يبقى على خادمك الخاص. بلا حساب، بلا سحابة، بلا أي دفع.';
 
   @override

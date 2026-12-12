@@ -7694,6 +7694,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get webSyncedPhone => 'Đã có thay đổi từ điện thoại của bạn';
 
   @override
+  String get webSyncConflictTitle => 'Xung đột đồng bộ';
+
+  @override
+  String get webSyncConflictBody =>
+      'Trình duyệt này và máy chủ có dữ liệu tập luyện khác nhau. Cả hai bản đều được lưu trên thiết bị này. Hãy chọn bản muốn giữ hoặc xuất cả hai trước.';
+
+  @override
+  String get webSyncKeepLocal => 'Giữ bản trên thiết bị này';
+
+  @override
+  String get webSyncUseServer => 'Dùng bản trên máy chủ';
+
+  @override
+  String get webSyncExportBoth => 'Xuất cả hai bản';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Không thể lưu dữ liệu đồng bộ. Dữ liệu đã lưu được giữ lại trong khả năng có thể; đừng xóa dữ liệu của trình duyệt này.';
+
+  @override
   String get webWelcomeBlurb =>
       'Mọi thứ nằm trên máy chủ của riêng bạn. Không tài khoản, không đám mây, không phải trả tiền.';
 

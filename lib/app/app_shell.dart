@@ -68,6 +68,8 @@ import 'desktop.dart';
 import 'app_brand.dart';
 import '../theme/app_tokens.dart';
 
+enum _SyncConflictChoice { local, server }
+
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -111,6 +113,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
   ui.Image? _blurred;
   bool _blurQueued = false;
   bool _changedUnder = false;
+  bool _syncConflictDialogOpen = false;
 
   @override
   void initState() {
@@ -131,8 +134,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     SupplementReminder.instance.onOpen = _openSupplements;
     SupplementReminder.instance.listenTaken(fit.takeSupplementsOn);
     if (kIsWeb) {
-      ServerLink.instance.onRemote = _remoteChanged;
-      ServerLink.instance.start();
+      final link = ServerLink.instance;
+      link.onRemote = _remoteChanged;
+      link.onPersistenceError = _showSyncPersistenceError;
+      link.start();
+      if (link.syncError != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showSyncPersistenceError());
+      }
     }
     HealthSteps.listen(_showStepsInfo);
     fit.refreshSteps();
@@ -175,12 +183,59 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     }
   }
 
-  void _remoteChanged(String text, {required bool conflict, required bool fromPhone}) {
+  bool _remoteChanged(String text, {required bool conflict, required bool fromPhone}) {
+    if (conflict) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showSyncConflict());
+      return false;
+    }
     final data = Store.decodeState(text);
-    if (data.isEmpty || fit.isSessionActive) return;
+    if (!mounted || data.isEmpty || fit.isSessionActive) return false;
     fit.applyBackup(data);
-    if (!mounted) return;
     showNotchToast(context, fromPhone ? t.webSyncedPhone : t.webSynced, icon: PhosphorIconsFill.arrowsClockwise, accent: context.gc.sage);
+    return true;
+  }
+
+  Future<void> _showSyncConflict() async {
+    final link = ServerLink.instance;
+    if (!mounted || !link.available || link.conflict == null || fit.isSessionActive || _syncConflictDialogOpen) return;
+    _syncConflictDialogOpen = true;
+    try {
+      final choice = await showDialog<_SyncConflictChoice>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: Text(t.webSyncConflictTitle),
+          content: Text(t.webSyncConflictBody),
+          actions: [
+            TextButton(onPressed: link.exportConflictCopies, child: Text(t.webSyncExportBoth)),
+            TextButton(onPressed: () => Navigator.pop(context, _SyncConflictChoice.server), child: Text(t.webSyncUseServer)),
+            FilledButton(onPressed: () => Navigator.pop(context, _SyncConflictChoice.local), child: Text(t.webSyncKeepLocal)),
+          ],
+        ),
+      );
+      if (!mounted || choice == null) return;
+      if (choice == _SyncConflictChoice.local) {
+        await link.keepLocal();
+      } else {
+        final text = await link.useServer();
+        if (text != null && mounted) fit.applyBackup(Store.decodeState(text));
+      }
+    } catch (error) {
+      debugPrint('Sync conflict resolution failed: $error');
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t.webSyncStorageFailure)));
+      }
+    } finally {
+      _syncConflictDialogOpen = false;
+      if (mounted && !fit.isSessionActive && link.conflict != null && link.available) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showSyncConflict());
+      }
+    }
+  }
+
+  void _showSyncPersistenceError() {
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t.webSyncStorageFailure)));
   }
 
   void _openSupplements(List<String> ids) {
@@ -362,6 +417,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
 
   @override
   void dispose() {
+    final link = ServerLink.instance;
+    if (link.onRemote == _remoteChanged) link.onRemote = null;
+    if (link.onPersistenceError == _showSyncPersistenceError) link.onPersistenceError = null;
     sheetRecede.removeListener(_syncBlurSnap);
     _blurAgain?.cancel();
     _snapLater?.cancel();

@@ -7835,6 +7835,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get webSyncedPhone => 'Telefonundaki değişiklikler geldi';
 
   @override
+  String get webSyncConflictTitle => 'Eşitleme çakışması';
+
+  @override
+  String get webSyncConflictBody =>
+      'Bu tarayıcı ve sunucuda farklı antrenman verileri var. İki kopya da bu cihaza kaydedildi. Hangisini tutacağını seç veya önce ikisini de dışa aktar.';
+
+  @override
+  String get webSyncKeepLocal => 'Bu cihazdaki kopyayı tut';
+
+  @override
+  String get webSyncUseServer => 'Sunucudaki kopyayı kullan';
+
+  @override
+  String get webSyncExportBoth => 'İki kopyayı da dışa aktar';
+
+  @override
+  String get webSyncStorageFailure =>
+      'Eşitleme verileri kaydedilemedi. Kayıtlı veriler mümkün olduğunca korundu; bu tarayıcının verilerini silme.';
+
+  @override
   String get webWelcomeBlurb => 'Her şey kendi sunucunda kalır. Hesap yok, bulut yok, ödenecek bir şey yok.';
 
   @override

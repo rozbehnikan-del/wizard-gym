@@ -22,11 +22,9 @@ class Store {
 
   Map<String, dynamic> load() {
     final link = ServerLink.instance;
-    var raw = link.available ? link.remoteText : null;
-    if (raw == null) {
-      raw = _prefs?.getString(_key);
-      if (link.available && raw != null && raw.isNotEmpty) link.push(raw);
-    }
+    var raw = link.conflict?.localText ?? link.pendingText;
+    raw ??= link.available ? link.remoteText : null;
+    raw ??= _prefs?.getString(_key);
     return decodeState(raw);
   }
 
@@ -52,7 +50,7 @@ class Store {
       }
       final link = ServerLink.instance;
       if (link.available) {
-        link.push(text);
+        await link.push(text);
         return;
       }
       await _prefs?.setString(_key, text);

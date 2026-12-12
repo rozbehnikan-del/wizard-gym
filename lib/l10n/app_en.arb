@@ -2706,6 +2706,12 @@
 
   "webSynced": "Updated with changes from another device",
   "webSyncedPhone": "Your phone's changes are in",
+  "webSyncConflictTitle": "Sync conflict",
+  "webSyncConflictBody": "This browser and the server contain different workout data. Both copies are saved on this device. Choose which copy to keep, or export both first.",
+  "webSyncKeepLocal": "Keep this device",
+  "webSyncUseServer": "Use server",
+  "webSyncExportBoth": "Export both copies",
+  "webSyncStorageFailure": "Sync storage failed. Saved sync data was retained where possible; avoid clearing this browser's data.",
 
   "webWelcomeBlurb": "Everything stays on your own server. No account, no cloud, nothing to pay.",
   "webOwnServer": "Your server, your rules",

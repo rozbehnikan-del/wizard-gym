@@ -7762,6 +7762,26 @@ class AppLocalizationsUr extends AppLocalizations {
   String get webSyncedPhone => 'تمہارے فون کی تبدیلیاں آ گئیں';
 
   @override
+  String get webSyncConflictTitle => 'سنک میں تضاد';
+
+  @override
+  String get webSyncConflictBody =>
+      'اس براؤزر اور سرور میں ورزش کا مختلف ڈیٹا ہے۔ دونوں نقول اس آلے پر محفوظ ہیں۔ منتخب کریں کہ کون سی رکھنی ہے یا پہلے دونوں برآمد کریں۔';
+
+  @override
+  String get webSyncKeepLocal => 'اس آلے کی نقل رکھیں';
+
+  @override
+  String get webSyncUseServer => 'سرور کی نقل استعمال کریں';
+
+  @override
+  String get webSyncExportBoth => 'دونوں نقلیں برآمد کریں';
+
+  @override
+  String get webSyncStorageFailure =>
+      'سنک ڈیٹا محفوظ نہیں ہو سکا۔ جہاں ممکن تھا محفوظ ڈیٹا برقرار رکھا گیا ہے؛ اس براؤزر کا ڈیٹا نہ مٹائیں۔';
+
+  @override
   String get webWelcomeBlurb =>
       'سب کچھ تمہارے اپنے سرور پر رہتا ہے۔ کوئی اکاؤنٹ نہیں، کلاؤڈ نہیں، کچھ دینا نہیں۔';
 

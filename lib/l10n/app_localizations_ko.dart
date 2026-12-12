@@ -7591,6 +7591,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get webSyncedPhone => '휴대폰의 변경 사항이 들어왔어요';
 
   @override
+  String get webSyncConflictTitle => '동기화 충돌';
+
+  @override
+  String get webSyncConflictBody =>
+      '이 브라우저와 서버에 서로 다른 운동 데이터가 있습니다. 두 사본 모두 이 기기에 저장되었습니다. 보관할 사본을 선택하거나 먼저 둘 다 내보내세요.';
+
+  @override
+  String get webSyncKeepLocal => '이 기기의 사본 유지';
+
+  @override
+  String get webSyncUseServer => '서버 사본 사용';
+
+  @override
+  String get webSyncExportBoth => '두 사본 모두 내보내기';
+
+  @override
+  String get webSyncStorageFailure => '동기화 데이터를 저장하지 못했습니다. 저장된 데이터는 가능한 한 보존되었습니다. 이 브라우저의 데이터를 지우지 마세요.';
+
+  @override
   String get webWelcomeBlurb => '모든 게 내 서버에 남아요. 계정도, 클라우드도, 결제도 없어요.';
 
   @override

@@ -7580,6 +7580,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get webSyncedPhone => 'スマホの変更が届きました';
 
   @override
+  String get webSyncConflictTitle => '同期の競合';
+
+  @override
+  String get webSyncConflictBody =>
+      'このブラウザーとサーバーには異なるトレーニングデータがあります。両方のコピーはこのデバイスに保存されています。残すコピーを選ぶか、先に両方をエクスポートしてください。';
+
+  @override
+  String get webSyncKeepLocal => 'このデバイスのコピーを保持';
+
+  @override
+  String get webSyncUseServer => 'サーバーのコピーを使用';
+
+  @override
+  String get webSyncExportBoth => '両方のコピーをエクスポート';
+
+  @override
+  String get webSyncStorageFailure => '同期データを保存できませんでした。可能な限り保存済みデータは保持されています。このブラウザーのデータを消去しないでください。';
+
+  @override
   String get webWelcomeBlurb => 'すべてあなた自身のサーバーに残ります。アカウントも、クラウドも、支払いもありません。';
 
   @override
