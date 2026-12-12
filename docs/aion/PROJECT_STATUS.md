@@ -2,7 +2,8 @@
 
 Updated: 2026-12-12
 Branch: `aion-gym/phase-4`
-Starting checkpoint for current work: `24865ad`
+Starting checkpoint for conflict-retention work: `24865ad`
+Latest verified milestone: `b006aed`
 
 ## Current milestone: Phase 7.4.3A — Web conflict retention and local-first state
 
@@ -48,9 +49,10 @@ The current work resumed from commit `24865ad`. Pre-existing unrelated worktree 
 
 ## Next actions and remaining release blockers
 
-1. Validate real Web/PWA storage, reload, offline, quota failure and explicit conflict choices with browser integration.
-2. Implement native Android authentication/read-only connectivity separately; no native uploads.
-3. Before any native writes, define durable native outbox and server idempotency behavior, then test unknown write outcomes, process restart, multi-device conflicts, and recovery.
-4. Continue with the dependency gates in [master roadmap](MASTER_ROADMAP.md).
+1. Obtain approval for the native credential-storage implementation choice (Keystore-backed platform channel versus a secure-storage dependency).
+2. Implement native Android authentication/read-only connectivity after that approval; no native uploads.
+3. Validate real Web/PWA storage, reload, offline, quota failure and explicit conflict choices with browser integration.
+4. Before any native writes, define durable native outbox and server idempotency behavior, then test unknown write outcomes, process restart, multi-device conflicts, and recovery.
+5. Continue with the dependency gates in [master roadmap](MASTER_ROADMAP.md).
 
 Other unvalidated areas: media synchronization, account recovery, PostgreSQL, Coolify operations, AI Coach/MCP privacy and consent, and platform release readiness. The prior visual implementation status is retained in [implementation status](IMPLEMENTATION_STATUS.md).
