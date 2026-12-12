@@ -49,8 +49,8 @@ The current work resumed from commit `24865ad`. Pre-existing unrelated worktree 
 
 ## Next actions and remaining release blockers
 
-1. Obtain approval for the native credential-storage implementation choice (Keystore-backed platform channel versus a secure-storage dependency).
-2. Implement native Android authentication/read-only connectivity after that approval; no native uploads.
+1. Native Android Keystore-backed credential storage and read-only auth session code are implemented locally and unit-tested; Android APK compilation is blocked by unavailable repository/toolchain dependencies (Flutter now requires Gradle/AGP versions not present/cached).
+2. Validate native Android login/refresh/logout and account switching on a device.
 3. Validate real Web/PWA storage, reload, offline, quota failure and explicit conflict choices with browser integration.
 4. Before any native writes, define durable native outbox and server idempotency behavior, then test unknown write outcomes, process restart, multi-device conflicts, and recovery.
 5. Continue with the dependency gates in [master roadmap](MASTER_ROADMAP.md).

@@ -132,4 +132,4 @@ Backend tests must cover successful/failed login, expiry, token-hash-at-rest, re
 
 ## Current implementation status
 
-The backend token API is implemented and its security-focused remediation/tests are recorded in [NATIVE_AUTH_BACKEND.md](NATIVE_AUTH_BACKEND.md). The native Flutter secure-storage approach still requires a design decision before adding dependencies or platform-channel code. Native state writes remain blocked by durable outbox and conflict recovery work.
+The backend token API is implemented and its security-focused remediation/tests are recorded in [NATIVE_AUTH_BACKEND.md](NATIVE_AUTH_BACKEND.md). A platform-channel Android Keystore credential bridge, native Dart HTTPS transport, secure in-memory/refresh session lifecycle, and focused unit tests are implemented locally. Native APK compilation is not claimed: this workstation’s current Flutter SDK requires newer Gradle/AGP artifacts than are available/cached, and the repository was restored to its original toolchain versions after validation attempts. Native state writes remain blocked by durable outbox and conflict recovery work.

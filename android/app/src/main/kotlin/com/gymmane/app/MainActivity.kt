@@ -39,6 +39,29 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
 
+        MethodChannel(messenger, SecureCredentialBridge.CHANNEL_NAME).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "write" -> {
+                    val key = call.argument<String>("key")
+                    val value = call.argument<String>("value")
+                    if (key == null || value == null) {
+                        result.error("invalid-args", "Missing secure credential arguments", null)
+                    } else {
+                        result.success(SecureCredentialBridge.write(this, key, value))
+                    }
+                }
+                "read" -> {
+                    val key = call.argument<String>("key")
+                    result.success(key?.let { SecureCredentialBridge.read(this, it) })
+                }
+                "delete" -> {
+                    val key = call.argument<String>("key")
+                    result.success(key?.let { SecureCredentialBridge.delete(this, it) } ?: false)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         MethodChannel(messenger, "gymmane/graphics").setMethodCallHandler { call, result ->
             when (call.method) {
                 "state" -> result.success(
